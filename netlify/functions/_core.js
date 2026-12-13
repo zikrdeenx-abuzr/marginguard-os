@@ -181,6 +181,7 @@ function extractUtmAttribution(order) {
     } catch {}
   }
 
+  // Also check Shopify note_attributes array if present
   if (Array.isArray(order.note_attributes)) {
     for (const attr of order.note_attributes) {
       const k = String(attr?.name || '').toLowerCase();
@@ -256,6 +257,7 @@ function tokenizeAddressForSimilarity(addr, city = '') {
 
   const words = normalized.split(/\s+/).filter(w => w.length >= 2 && !ADDR_STOP_WORDS.has(w));
   const set = new Set(words);
+  // Add character trigrams for words >= 5 chars to catch minor typos
   for (const w of words) {
     if (w.length >= 5) {
       for (let i = 0; i <= w.length - 3; i++) set.add(`_${w.slice(i, i + 3)}`);
@@ -341,6 +343,7 @@ function selectOptimalCourier(order, riskScore, opts = {}) {
 
   for (const c of COURIER_CATALOG) {
     const stat = zoneStatsMap[`${c.code}::${prefix}`];
+    // Penalize delivery probability if rider Fake-NDRs are high in this zone
     const fakeNdrPenalty = stat ? Math.min(0.18, (Number(stat.fake_ndr_count) || 0) * 0.04) : 0;
     const baseRto = Math.max(0.04, 1 - baseDelivProb);
     const effRto = Math.min(0.88, baseRto * c.rtoMultiplier + fakeNdrPenalty);
@@ -381,6 +384,7 @@ function computeCashflowAndAdIntelligence(orders, grossMarginPct = 0.45) {
       heldRiskValue += amt;
     }
 
+    // Aggregate Toxic Ad Creative table
     const adKey = String(o.utm_content || 'none');
     if (adKey && adKey !== 'none') {
       if (!adMap[adKey]) {
@@ -400,12 +404,13 @@ function computeCashflowAndAdIntelligence(orders, grossMarginPct = 0.45) {
       const isBad = risk >= 68 || status === 'RTO_RETURNED' || status === 'HOLD';
       if (isBad) {
         row.highRiskOrRto++;
-        row.estWastedAdBurn += Math.round(amt * 0.28 + 185);
+        row.estWastedAdBurn += Math.round(amt * 0.28 + 185); // Est CAC + RTO burn
       } else {
         row.trueNetRevenue += amt;
       }
     }
 
+    // Aggregate Coordinated Attack Clusters
     if (o.attack_cluster_id) {
       if (!clusterMap[o.attack_cluster_id]) {
         clusterMap[o.attack_cluster_id] = {
@@ -491,7 +496,7 @@ function compute14SignalRisk(order, opts = {}) {
   const history = opts.customerHistory || null;
   const duplicateCount24h = Number(opts.duplicateCount24h || 0);
   const zoneAlert = opts.zoneAlert ? String(opts.zoneAlert).toLowerCase() : null;
-  const bayesianPriors = opts.bayesianPriors || {};
+  const bayesianPriors = opts.bayesianPriors || {}; // { pincodeProb, skuProb, adProb }
   const attackCluster = opts.attackCluster || null;
 
   const amount = Number(order.amount || 0);
@@ -505,22 +510,27 @@ function compute14SignalRisk(order, opts = {}) {
   let score = 10;
   const breakdown = [{ signal: 'Base Fulfillment Risk', pts: 10 }];
 
+  // Signal 1: Payment Mode
   if (paymentMode === 'COD') { score += 26; breakdown.push({ signal: 'Cash on Delivery (COD) Mode', pts: 26 }); }
   else if (paymentMode === 'PARTIAL_COD') { score += 8; breakdown.push({ signal: 'Partial COD (Token Paid)', pts: 8 }); }
 
+  // Signal 2: Tiered High-AOV Exposure
   if (amount >= 4500 && paymentMode === 'COD') { score += 20; breakdown.push({ signal: 'Ultra High-AOV COD (≥ ₹4,500)', pts: 20 }); }
   else if (amount >= 1999 && paymentMode === 'COD') { score += 14; breakdown.push({ signal: 'High-AOV COD (≥ ₹1,999)', pts: 14 }); }
 
+  // Signal 3: Brand High-RTO Pincode Zone
   if (prefixes.some(p => pincode.startsWith(String(p)))) {
     score += 15;
     breakdown.push({ signal: `High-RTO Pincode Zone (${pincode.slice(0, 3)}xxx)`, pts: 15 });
   }
 
+  // Signal 4: Invalid 6-Digit Indian Pincode
   if (!/^[1-9][0-9]{5}$/.test(pincode)) {
     score += 18;
     breakdown.push({ signal: 'Invalid / Malformed Indian Pincode', pts: 18 });
   }
 
+  // Signal 5: Incomplete or Gibberish Address / Name
   if (address.length < 15 || isGibberishText(address) || isGibberishText(name)) {
     score += 18;
     breakdown.push({ signal: 'Incomplete / Gibberish Address or Name', pts: 18 });
@@ -529,11 +539,13 @@ function compute14SignalRisk(order, opts = {}) {
     breakdown.push({ signal: 'Missing House/Flat Number in Address', pts: 7 });
   }
 
+  // Signal 6: Fake / Pattern Indian Mobile Number
   if (isSuspiciousIndianPhone(phone)) {
     score += 22;
     breakdown.push({ signal: 'Invalid / Pattern Mobile Number', pts: 22 });
   }
 
+  // Signal 7: Repeat RTO / Cancellation Memory
   if (history && (Number(history.rto_count) > 0 || Number(history.cancel_count) >= 2)) {
     const histPts = Math.min(35, Number(history.rto_count) * 25 + Number(history.cancel_count) * 10);
     score += histPts;
@@ -543,27 +555,32 @@ function compute14SignalRisk(order, opts = {}) {
     breakdown.push({ signal: `Verified Repeat Buyer (${history.delivered_count} Delivered)`, pts: -20 });
   }
 
+  // Signal 8: Same-Phone 24h Velocity
   if (duplicateCount24h >= 1 && paymentMode === 'COD') {
     score += 20;
     breakdown.push({ signal: `Duplicate Phone Velocity (${duplicateCount24h + 1} orders/24h)`, pts: 20 });
   }
 
+  // Signal 9: Late-Night Impulse COD (11 PM - 4 AM IST)
   const istHour = (new Date(order.created_at || Date.now()).getUTCHours() + 5.5) % 24;
   if ((istHour >= 23 || istHour < 4) && paymentMode === 'COD' && amount >= 1200) {
     score += 9;
     breakdown.push({ signal: 'Late-Night Impulse COD (11 PM–4 AM IST)', pts: 9 });
   }
 
+  // Signal 10: Active Courier Zone Delay
   if (zoneAlert && city.toLowerCase().includes(zoneAlert)) {
     score += 14;
     breakdown.push({ signal: `Active Courier Congestion (${city})`, pts: 14 });
   }
 
+  // Signal 11 (NEW v4.0): Coordinated COD-Attack / Prank Cluster Graph (IP + Fuzzy Address)
   if (attackCluster) {
     score += 30;
     breakdown.push({ signal: `Coordinated Attack Cluster [${attackCluster.clusterId}]: ${attackCluster.reason}`, pts: 30 });
   }
 
+  // Signal 12 (NEW v4.0): Self-Learning Bayesian Pincode Calibration
   let combinedBayesProb = BAYESIAN_BASELINE_MU;
   if (typeof bayesianPriors.pincodeProb === 'number') {
     combinedBayesProb = bayesianPriors.pincodeProb;
@@ -578,6 +595,7 @@ function compute14SignalRisk(order, opts = {}) {
     }
   }
 
+  // Signal 13 (NEW v4.0): Self-Learning Bayesian SKU Sizing/Return Calibration
   if (typeof bayesianPriors.skuProb === 'number') {
     combinedBayesProb = Math.max(combinedBayesProb, bayesianPriors.skuProb);
     const delta = Math.round((bayesianPriors.skuProb - BAYESIAN_BASELINE_MU) * 50);
@@ -591,6 +609,7 @@ function compute14SignalRisk(order, opts = {}) {
     }
   }
 
+  // Signal 14 (NEW v4.0): Toxic Meta Ad Creative Attribution Prior
   if (typeof bayesianPriors.adProb === 'number' && bayesianPriors.adProb >= 0.42) {
     const adPts = Math.min(18, Math.round((bayesianPriors.adProb - 0.25) * 45));
     score += adPts;
@@ -762,7 +781,7 @@ module.exports = {
   selectOptimalCourier,
   computeCashflowAndAdIntelligence,
   compute14SignalRisk,
-  compute10SignalRisk: compute14SignalRisk,
+  compute10SignalRisk: compute14SignalRisk, // Backward-compat alias
   sendTelegramAlert,
   sendSmartWhatsApp,
   claimIdempotencyKey
