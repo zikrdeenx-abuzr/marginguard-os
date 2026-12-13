@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarginGuard OS v4.0 — 8-Point Live Stress &amp; Logic Diagnostics</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F6F2; --surface: #FFFFFF; --border: #E7E5E4; --ink: #0F172A; --muted: #475569;
+      --emerald: #0F766E; --emerald-soft: #ECFDF5; --rose: #BE123C; --rose-soft: #FFF1F2; --cobalt: #2563EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); padding: 28px 18px; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #D6D3D1; border-radius: 9px; font-family: inherit; }
+    .btn { padding: 11px 18px; border-radius: 10px; border: none; background: var(--emerald); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.9rem; }
+    .btn-sec { background: #fff; color: var(--ink); border: 1px solid #D6D3D1; text-decoration: none; display: inline-flex; align-items: center; }
+    .test-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 11px; margin-top: 10px; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; }
+    .p-wait { background: #F1F5F9; color: var(--muted); }
+    .p-pass { background: var(--emerald-soft); color: var(--emerald); }
+    .p-fail { background: var(--rose-soft); color: var(--rose); }
+    pre { font-size: 0.75rem; color: var(--muted); margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h1 style="font-size:1.35rem;">MarginGuard OS v4.0 — 8-Point Live Verification Console</h1>
+          <p style="font-size:0.86rem; color:var(--muted);">Verify Supabase v4.0 intelligence tables, 14-signal scoring, COD Attack Graph, Anti-Fake-NDR, AI Brain, Auth &amp; Security in 1 click.</p>
+        </div>
+        <a class="btn btn-sec" id="backAppBtn" href="./app">← Back to War-Room</a>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Live Netlify Base URL (leave blank if hosted on Netlify)</label>
+          <input id="tBase" placeholder="https://your-site.netlify.app" />
+        </div>
+        <div>
+          <label>MG_ACCESS_SECRET (if set in Netlify env)</label>
+          <input id="tSecret" type="password" placeholder="Optional x-mg-secret" />
+        </div>
+      </div>
+
+      <button class="btn" onclick="runAllTests()">▶ Run All 8 Live v4.0 Verification Tests</button>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:0.95rem;">Live Stress-Test Results</strong>
+      <div class="test-item"><div><strong>1. Stack &amp; Supabase v4.0 Schema (Orders + Bayesian + Courier + Auth)</strong><pre id="d1">Waiting...</pre></div><span class="pill p-wait mono" id="s1">WAIT</span></div>
+      <div class="test-item"><div><strong>2. 14-Signal Fraud + UTM Extraction + Courier Arbitrage Ingest</strong><pre id="d2">Waiting...</pre></div><span class="pill p-wait mono" id="s2">WAIT</span></div>
+      <div class="test-item"><div><strong>3. Competitor COD-Attack Cluster Graph (Burner Phone + Fuzzy Address / IP)</strong><pre id="d3">Waiting...</pre></div><span class="pill p-wait mono" id="s3">WAIT</span></div>
+      <div class="test-item"><div><strong>4. 1-Tap Attack Cluster Quarantine (quarantine-cluster)</strong><pre id="d4">Waiting...</pre></div><span class="pill p-wait mono" id="s4">WAIT</span></div>
+      <div class="test-item"><div><strong>5. Live Ledger + Toxic Meta Ad &amp; T+7 Cashflow Intelligence</strong><pre id="d5">Waiting...</pre></div><span class="pill p-wait mono" id="s5">WAIT</span></div>
+      <div class="test-item"><div><strong>6. Anti-Fake-NDR Delivery Boy Proof + Courier Zone Penalty</strong><pre id="d6">Waiting...</pre></div><span class="pill p-wait mono" id="s6">WAIT</span></div>
+      <div class="test-item"><div><strong>7. Multi-Model AI Brain + 3-Plan Arbitrage Solver</strong><pre id="d7">Waiting...</pre></div><span class="pill p-wait mono" id="s7">WAIT</span></div>
+      <div class="test-item"><div><strong>8. Cloud Auth/Profile Token + Security Secret Guard</strong><pre id="d8">Waiting...</pre></div><span class="pill p-wait mono" id="s8">WAIT</span></div>
+    </div>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') document.getElementById('backAppBtn').href = './war-room.html';
+    document.getElementById('tBase').value = localStorage.getItem('mg_api_base') || '';
+    document.getElementById('tSecret').value = localStorage.getItem('mg_api_secret') || '';
+
+    function setResult(idx, ok, detail) {
+      const badge = document.getElementById('s' + idx);
+      badge.className = 'pill mono ' + (ok ? 'p-pass' : 'p-fail');
+      badge.textContent = ok ? 'PASS' : 'FAIL';
+      document.getElementById('d' + idx).textContent = detail;
+    }
+
+    async function runAllTests() {
+      const base = document.getElementById('tBase').value.trim().replace(/\/$/, '');
+      const secret = document.getElementById('tSecret').value.trim();
+      const authHeaders = { 'Content-Type': 'application/json', ...(secret ? { 'x-mg-secret': secret } : {}) };
+      const rand = Math.floor(1000 + Math.random() * 8999);
+      const ord1 = `#D4-${rand}A`;
+      const ord2 = `#D4-${rand}B`;
+      const testIp = `103.88.${Math.floor(Math.random() * 200)}.77`;
+      let detectedClusterId = null;
+      let authEnabled = false;
+
+      // Test 1: Health Check
+      try {
+        const r1 = await fetch(`${base}/.netlify/functions/health-check`);
+        const j1 = await r1.json();
+        authEnabled = Boolean(j1?.checks?.authSecretEnabled);
+        setResult(1, r1.ok && j1.ok, `v${j1.version} | ` + JSON.stringify(j1.checks));
+      } catch (e) { setResult(1, false, e.message); }
+
+      // Test 2: Order 1 Ingest (UTM + Courier Arbitrage + 14-Signal)
+      try {
+        const r2 = await fetch(`${base}/.netlify/functions/shopify-ingest?brand=DiagV4`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: ord1, total_price: '2999', gateway: 'Cash on Delivery (COD)', financial_status: 'pending',
+            sku: 'oversized-tee-xl', browser_ip: testIp,
+            landing_site: '/products/tee?utm_campaign=Q4_Test&utm_content=reel_hook_03',
+            shipping_address: { first_name: 'Vikram', last_name: 'Test', phone: '9811456720', city: 'Delhi', zip: '110092', address1: 'Gali 4 Laxmi Ngr East' }
+          })
+        });
+        const j2 = await r2.json();
+        setResult(2, r2.ok && j2.riskScore >= 65 && j2.utm?.utm_content === 'reel_hook_03',
+          `${ord1} Score: ${j2.riskScore}/100 | UTM: ${j2.utm?.utm_content} | Courier: ${j2.optimalCourier?.name} (E[Profit] ₹${j2.optimalCourier?.expectedProfit})`);
+      } catch (e) { setResult(2, false, e.message); }
+
+      // Test 3: Order 2 from Burner Phone + Fuzzy Address + Same IP -> Must trigger Attack Cluster!
+      try {
+        const r3 = await fetch(`${base}/.netlify/functions/shopify-ingest?brand=DiagV4`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: ord2, total_price: '2999', gateway: 'Cash on Delivery (COD)', financial_status: 'pending',
+            sku: 'oversized-tee-xl', browser_ip: testIp,
+            landing_site: '/products/tee?utm_campaign=Q4_Test&utm_content=reel_hook_03',
+            shipping_address: { first_name: 'Rahul', last_name: 'K', phone: '9811998871', city: 'Delhi', zip: '110092', address1: 'Gali No 4, Lakshmi Nagar East' }
+          })
+        });
+        const j3 = await r3.json();
+        detectedClusterId = j3.attackCluster?.clusterId || null;
+        setResult(3, r3.ok && Boolean(detectedClusterId),
+          `Cluster Detected: ${detectedClusterId || 'NONE'} | Score: ${j3.riskScore}/100 | Reason: ${j3.attackCluster?.reason || 'N/A'}`);
+      } catch (e) { setResult(3, false, e.message); }
+
+      // Test 4: 1-Tap Quarantine Cluster
+      try {
+        if (!detectedClusterId) throw new Error('Skipped — no cluster ID from Test 3');
+        const r4 = await fetch(`${base}/.netlify/functions/quarantine-cluster`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({ brandSlug: 'diagv4', clusterId: detectedClusterId })
+        });
+        const j4 = await r4.json();
+        setResult(4, r4.ok && j4.ordersHeld >= 2, `Cluster ${detectedClusterId} Quarantined | Held: ${j4.ordersHeld} orders | Saved: ₹${j4.savedAmount}`);
+      } catch (e) { setResult(4, false, e.message); }
+
+      // Test 5: Live Intelligence Readback (Toxic Ads + T+7 Cashflow)
+      try {
+        const r5 = await fetch(`${base}/.netlify/functions/get-orders?brand=diagv4`, { headers: authHeaders });
+        const j5 = await r5.json();
+        const hasAd = Array.isArray(j5.intelligence?.toxicAds) && j5.intelligence.toxicAds.some(a => a.utm_content === 'reel_hook_03');
+        setResult(5, r5.ok && hasAd, `Orders: ${j5.orders?.length} | Toxic Ad Found: ${hasAd} | Safe Daily Ad Cap: ₹${j5.intelligence?.cashflow?.safeDailyAdCap}`);
+      } catch (e) { setResult(5, false, e.message); }
+
+      // Test 6: Anti-Fake-NDR Delivery Boy Proof
+      try {
+        const r6 = await fetch(`${base}/.netlify/functions/self-heal-webhook`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({ brandSlug: 'diagv4', orderId: ord1, eventType: 'FAKE_NDR_CONFIRMED' })
+        });
+        const j6 = await r6.json();
+        setResult(6, r6.ok && j6.category === 'FAKE_NDR_PROOF', j6.escalationProof || JSON.stringify(j6));
+      } catch (e) { setResult(6, false, e.message); }
+
+      // Test 7: AI Brain + 3-Plan Arbitrage Solver
+      try {
+        const r7 = await fetch(`${base}/.netlify/functions/agent-brain`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({ brandSlug: 'diagv4', command: 'Delhi risky COD par ₹199 partial token lagao' })
+        });
+        const j7 = await r7.json();
+        setResult(7, r7.ok && j7.simulation?.plans?.length === 3, `Model: ${j7.modelUsed} | Latency: ${j7.latencyMs}ms | Plans: ${j7.simulation?.plans?.map(p => p.id).join(', ')}`);
+      } catch (e) { setResult(7, false, e.message); }
+
+      // Test 8: Auth Profile + Security Guard
+      try {
+        const rAuth = await fetch(`${base}/.netlify/functions/auth-profile`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'signup', full_name: 'V4 Tester', brand_name: 'DiagV4', email: `v4_${Date.now()}@mg.test`, password: 'TestPassword123' })
+        });
+        const jAuth = await rAuth.json();
+        let guardOk = true;
+        if (authEnabled) {
+          const rGuard = await fetch(`${base}/.netlify/functions/get-orders?brand=diagv4`, { headers: { 'x-mg-secret': 'wrong-key-xyz' } });
+          guardOk = rGuard.status === 401;
+        }
+        setResult(8, rAuth.ok && Boolean(jAuth.token) && guardOk, `Auth Token Issued: ${Boolean(jAuth.token)} | Secret Guard: ${authEnabled ? (guardOk ? '401 Verified' : 'FAILED') : 'Optional (Not Set)'}`);
+      } catch (e) { setResult(8, false, e.message); }
+    }
+  </script>
+</body>
+</html>

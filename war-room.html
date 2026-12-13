@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarginGuard OS v4.0 — Autonomous 14-Signal Intelligence War-Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F6F2; --surface: #FFFFFF; --surface-soft: #FBFBF9;
+      --border: #E7E5E4; --border-strong: #D6D3D1;
+      --ink: #0F172A; --muted: #475569; --subtle: #64748B;
+      --emerald: #0F766E; --emerald-soft: #ECFDF5; --emerald-border: #A7F3D0;
+      --cobalt: #2563EB; --cobalt-soft: #EFF6FF; --cobalt-border: #BFDBFE;
+      --amber: #B45309; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+      --rose: #BE123C; --rose-soft: #FFF1F2; --rose-border: #FECDD3;
+      --radius: 13px; --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.035);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--emerald), var(--cobalt));
+      color: #fff; font-weight: 800; display: grid; place-items: center;
+    }
+    .brand-title { font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.76rem; color: var(--subtle); display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+
+    .tb-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-pill { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .mode-btn {
+      border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+      font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .mode-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .15s;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-emerald:hover { background: #115E59; border-color: #115E59; }
+    .btn-cobalt { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+    .btn-cobalt:hover { background: #1D4ED8; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+
+    .shell { max-width: 1380px; margin: 0 auto; padding: 20px 22px 48px; display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { padding: 16px 18px; }
+    .kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--subtle); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; }
+    .kpi-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    .deck { padding: 18px 20px; }
+    .deck-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .cmd-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .cmd-input {
+      flex: 1; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px;
+      font-family: inherit; font-size: 0.92rem; background: var(--surface-soft); color: var(--ink);
+    }
+    .cmd-input:focus { outline: none; border-color: var(--cobalt); background: #fff; }
+    .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .preset {
+      padding: 6px 11px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .preset:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+
+    .pipeline {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+    }
+    .stage { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; transition: all .2s; }
+    .stage.active { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .stage.done { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .stage-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+    .stage-val { font-size: 0.84rem; font-weight: 700; margin-top: 2px; }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .plan-card { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border: 1px solid var(--border); }
+    .plan-card.recommended { border: 2px solid var(--emerald); }
+    .plan-tag { font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; display: inline-block; }
+    .tag-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .plan-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 10px; border-radius: 9px; }
+    .pm-label { font-size: 0.72rem; color: var(--subtle); }
+    .pm-val { font-size: 0.94rem; font-weight: 800; }
+
+    .main-grid { display: grid; grid-template-columns: 1.68fr 0.82fr; gap: 18px; align-items: start; }
+    .panel-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .search-mini { padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 0.82rem; font-family: inherit; width: 200px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      text-align: left; padding: 10px 14px; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--subtle); background: var(--surface-soft); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: var(--bg); }
+
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+    .b-high { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .b-med { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .b-low { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .b-info { background: var(--cobalt-soft); color: var(--cobalt); border: 1px solid var(--cobalt-border); }
+
+    .side-stack { display: grid; gap: 16px; }
+    .feed-list { padding: 14px; display: grid; gap: 10px; max-height: 360px; overflow-y: auto; }
+    .feed-item { padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 0.8rem; }
+    .feed-item.healed { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .leak-card { padding: 16px 18px; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(3px); display: none; z-index: 80; }
+    .overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -450px; width: 100%; max-width: 430px; height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border); z-index: 90;
+      padding: 22px; overflow-y: auto; transition: right .22s ease; display: flex; flex-direction: column; gap: 16px;
+    }
+    .drawer.open { right: 0; }
+    .formula-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 0.82rem; }
+    .formula-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border-strong); }
+    .formula-row:last-child { border-bottom: none; font-weight: 800; }
+
+    .modal-wrap { position: fixed; inset: 0; display: none; place-items: center; z-index: 95; padding: 20px; pointer-events: none; }
+    .modal-wrap.open { display: grid; }
+    .modal-box { width: 100%; max-width: 480px; padding: 24px; pointer-events: auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+      font-family: inherit; font-size: 0.88rem; background: var(--surface-soft);
+    }
+
+
+
+    /* v4.0 Autonomous Intelligence Deck */
+    .intel-card { overflow: hidden; }
+    .intel-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px;
+      border-bottom: 1px solid var(--border); background: var(--surface-soft);
+      align-items: center; justify-content: space-between;
+    }
+    .intel-tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .itab {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); font-family: inherit; font-size: 0.8rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .itab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .intel-pane { padding: 16px 18px; display: none; }
+    .intel-pane.active { display: block; }
+    .cluster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .cluster-box {
+      border: 1px solid var(--rose-border); background: var(--rose-soft);
+      border-radius: 11px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .cluster-box.safe { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .cf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .cf-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .cf-box span { font-size: 0.72rem; font-weight: 700; color: var(--subtle); display: block; margin-bottom: 3px; text-transform: uppercase; }
+    .cf-box strong { font-size: 1.2rem; font-weight: 800; }
+    .bayes-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .bayes-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .bayes-bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+    .bayes-bar-fill { height: 100%; border-radius: 999px; }
+    @media (max-width: 1040px) { .cf-grid { grid-template-columns: 1fr 1fr; } }
+
+    .profile-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 5px;
+      border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+      cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .profile-chip:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .avatar-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald), var(--cobalt));
+      color: #fff; font-size: 0.72rem; font-weight: 800; display: grid; place-items: center;
+    }
+    .p-meta { text-align: left; line-height: 1.15; }
+    .p-name { font-size: 0.78rem; font-weight: 700; color: var(--ink); display: block; }
+    .p-role { font-size: 0.66rem; font-weight: 700; color: var(--subtle); display: block; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 14px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 8px; border-radius: 7px;
+      font-family: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .auth-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .guest-banner {
+      padding: 12px; border-radius: 10px; background: var(--amber-soft); border: 1px solid var(--amber-border);
+      font-size: 0.8rem; color: var(--amber);
+    }
+    .acct-banner {
+      padding: 12px; border-radius: 10px; background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      font-size: 0.8rem; color: var(--emerald);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+
+    @media (max-width: 1040px) {
+      .kpi-grid, .plans-grid, .main-grid, .pipeline { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="logo">M</div>
+      <div>
+        <div class="brand-title"><span id="brandHeading">UrbanThread</span> <span style="font-weight:500; color:var(--subtle);">— MarginGuard OS v4.0</span></div>
+        <div class="brand-sub"><span class="live-dot"></span> <span id="syncStatusText">14-Signal Bayesian Engine • Toxic Ad Killer • Attack Graph</span></div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="mode-pill">
+        <button class="mode-btn active" id="btnModeSim" onclick="setMode('sim')">Simulation</button>
+        <button class="mode-btn" id="btnModeLive" onclick="setMode('live')">Live API</button>
+      </div>
+      <a class="btn" id="diagLink" href="./test">Health Test</a>
+      <button class="btn" onclick="openModal('pitchModal')">Pitch Mode</button>
+      <button class="btn" onclick="openModal('roiModal')">ROI Calc</button>
+      <button class="btn" onclick="openModal('apiModal')">API Config</button>
+      <button class="profile-chip" id="profileChipBtn" onclick="openProfileDrawer()" title="Profile, Account &amp; Logout">
+        <span class="avatar-dot" id="hdrAvatar">GF</span>
+        <span class="p-meta">
+          <span class="p-name" id="hdrName">Guest Founder</span>
+          <span class="p-role" id="hdrSessionBadge">GUEST MODE</span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <div class="kpi-label">Active Orders Monitored</div>
+        <div class="kpi-val mono" id="kpiTotal">12</div>
+        <div class="kpi-meta" id="kpiRiskCount">0 High-Risk COD flagged</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Live RTO Margin At Risk</div>
+        <div class="kpi-val mono" style="color:var(--rose);" id="kpiExposure">₹0</div>
+        <div class="kpi-meta">14-signal Bayesian + Attack Graph formula</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Honest Margin Protected</div>
+        <div class="kpi-val mono" style="color:var(--emerald);" id="kpiSaved">₹0</div>
+        <div class="kpi-meta" id="kpiSplitMeta">Pre-Dispatch: ₹0 • NDR: ₹0</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Solver &amp; AI Model</div>
+        <div class="kpi-val mono" style="color:var(--cobalt);" id="kpiLatency">0.9ms</div>
+        <div class="kpi-meta" id="kpiModelMeta">Deterministic Local Solver</div>
+      </div>
+    </section>
+
+    <section class="card deck">
+      <div class="deck-top">
+        <div>
+          <strong style="font-size:0.98rem;">Executive Hinglish Command Deck</strong>
+          <div style="font-size:0.8rem; color:var(--subtle);">Zero auto-cancellation of genuine silent buyers • Meta ₹0.115/msg Utility Template compliant</div>
+        </div>
+        <button class="btn btn-cobalt" id="voiceBtn" onclick="triggerVoiceCommand()">🎙️ Hinglish Voice</button>
+      </div>
+
+      <div class="cmd-bar">
+        <input type="text" class="cmd-input" id="cmdInput" value="Aaj fake/gibberish COD orders aur Jaipur/Delhi delay handle karo, ₹199 partial COD token lagao" />
+        <button class="btn btn-emerald" onclick="runCommandEngine()">Run 14-Signal Balancer →</button>
+      </div>
+
+      <div class="presets">
+        <button class="preset" onclick="usePreset('Aaj fake/gibberish COD orders aur Jaipur/Delhi delay handle karo, ₹199 partial COD token lagao')">Partial COD ₹199 Token</button>
+        <button class="preset" onclick="usePreset('₹2000 se upar wale COD par ₹75 UPI prepaid discount bhejo')">₹75 UPI Conversion</button>
+        <button class="preset" onclick="usePreset('Strict mode: 60+ risk score wale sab orders verify karo')">Strict 60+ Review Queue</button>
+      </div>
+
+      <div class="pipeline">
+        <div class="stage done" id="st1"><div class="stage-title">1. Intent + Fallback</div><div class="stage-val" id="st1Val">Ready</div></div>
+        <div class="stage done" id="st2"><div class="stage-title">2. 14-Signal Bayesian Math</div><div class="stage-val" id="st2Val">0% AI Guesswork</div></div>
+        <div class="stage done" id="st3"><div class="stage-title">3. Partial COD / UPI Plans</div><div class="stage-val" id="st3Val">3 Plans Ready</div></div>
+        <div class="stage done" id="st4"><div class="stage-title">4. Meta 24h Smart Router</div><div class="stage-val" id="st4Val">Utility Template Armed</div></div>
+      </div>
+    </section>
+
+    <section class="plans-grid" id="plansContainer"></section>
+
+    <!-- v4.0 Autonomous Intelligence Deck (Toxic Meta Ads + Attack Graph + Bayesian & T+7 Cashflow) -->
+    <section class="card intel-card">
+      <div class="intel-tabs">
+        <div class="intel-tab-group">
+          <button class="itab active" id="itabAds" onclick="switchIntelTab('ads')">🔥 Toxic Meta Ads &amp; Fake-ROAS Killer</button>
+          <button class="itab" id="itabClusters" onclick="switchIntelTab('clusters')">🕸️ COD-Attack Cluster Graph <span class="mono" id="clusterCountBadge">(0)</span></button>
+          <button class="itab" id="itabCashflow" onclick="switchIntelTab('cashflow')">🧠 Bayesian Brain &amp; T+7 Cashflow Cap</button>
+        </div>
+        <span class="badge b-info mono" id="intelMetaTag">v4.0 Autonomous Intelligence</span>
+      </div>
+
+      <!-- Pane 1: Toxic Meta Ads -->
+      <div class="intel-pane active" id="paneAds">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Meta Ad Creative (utm_content)</th>
+                <th>Orders</th>
+                <th>Toxic / RTO %</th>
+                <th>Fake ROAS Rev</th>
+                <th>True Net Rev</th>
+                <th>Est. Ad Burn</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="toxicAdsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pane 2: Competitor COD Attack Clusters -->
+      <div class="intel-pane" id="paneClusters">
+        <div class="cluster-grid" id="attackClustersGrid"></div>
+      </div>
+
+      <!-- Pane 3: Bayesian Priors + T+7 Cashflow & Safe Daily Ad Cap -->
+      <div class="intel-pane" id="paneCashflow">
+        <div class="cf-grid">
+          <div class="cf-box"><span>Immediate Prepaid Cash</span><strong class="mono" style="color:var(--emerald);" id="cfPrepaid">₹0</strong></div>
+          <div class="cf-box"><span>Expected T+7 COD Inflow</span><strong class="mono" style="color:var(--cobalt);" id="cfCodT7">₹0</strong></div>
+          <div class="cf-box"><span>Total 7-Day Liquidity</span><strong class="mono" id="cfTotal">₹0</strong></div>
+          <div class="cf-box" style="border-color:var(--emerald-border); background:var(--emerald-soft);">
+            <span>Safe Daily Meta Ad Cap</span>
+            <strong class="mono" style="color:var(--emerald);" id="cfAdCap">₹0 / day</strong>
+          </div>
+        </div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:8px;">
+          Self-Learning Bayesian RTO Priors — P(RTO | g) = (RTOs + 10 × 0.25) / (Orders + 10) • Auto-updates when you mark RTO or Delivered
+        </div>
+        <div class="bayes-list" id="bayesianList"></div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <strong style="font-size:0.95rem;">Live D2C 14-Signal Fraud & Arbitrage Ledger</strong>
+            <span style="font-size:0.78rem; color:var(--subtle); margin-left:8px;">Click any order to inspect signals &amp; persist override</span>
+          </div>
+          <input type="text" class="search-mini" id="orderSearch" placeholder="Filter city, ID, signal..." oninput="renderOrders()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer &amp; Signals</th>
+                <th>Mode / Amount</th>
+                <th>Risk Score</th>
+                <th>Est. Loss</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="panel-head">
+            <strong style="font-size:0.92rem;">Closed-Loop Self-Healing Feed</strong>
+            <div style="display:flex; gap:6px;"><button class="btn btn-rose" style="padding:4px 9px; font-size:0.72rem;" onclick="simulateFakeNdrProof()">+ Catch Fake NDR</button><button class="btn" style="padding:4px 9px; font-size:0.72rem;" onclick="simulateNdrException()">+ Test NDR</button></div>
+          </div>
+          <div class="feed-list" id="healingFeed"></div>
+        </div>
+
+        <div class="card leak-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.92rem;">☀️ Silent Buyer Policy</strong>
+            <span class="badge b-low mono">ZERO FALSE CANCELS</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+            Unlike aggressive bots that auto-cancel silent WhatsApp buyers (hurting genuine revenue), MarginGuard flags silent high-risk orders to your <strong>Human Review Queue</strong> after 1 polite Meta Utility template (₹0.115/msg).
+          </p>
+          <button class="btn" style="width:100%; justify-content:center;" onclick="runCommandEngine('Strict mode: 60+ risk score wale sab orders verify karo')">Review 60+ Risk Queue</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" onclick="closeAllOverlays()"></div>
+  <aside class="drawer" id="mathDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h3 id="drOrderId" class="mono">#ORD-0000</h3>
+        <div id="drCustomer" style="font-size:0.82rem; color:var(--subtle);">Customer Details</div>
+      </div>
+      <button class="btn" onclick="closeAllOverlays()">✕</button>
+    </div>
+    <div style="font-size:0.78rem; color:var(--muted); background:var(--surface-soft); border:1px solid var(--border); border-radius:9px; padding:10px;" id="drAddress"></div>
+    <div class="formula-box" id="drFormula"></div>
+    <div class="formula-box" id="drArbitrage" style="background:var(--cobalt-soft); border-color:var(--cobalt-border);"></div>
+    <div style="display:grid; gap:8px;">
+      <strong style="font-size:0.82rem; color:var(--muted);">Human-in-the-Loop Override (Persists to DB in Live Mode)</strong>
+      <button class="btn btn-emerald" onclick="overrideOrder('DISPATCHED')">Approve &amp; Clear for Dispatch</button>
+      <button class="btn btn-cobalt" onclick="overrideOrder('PARTIAL_COD_SENT')">Request ₹199 Partial COD Token</button>
+      <button class="btn btn-amber" onclick="overrideOrder('HOLD')">Hold Order Before Pickup</button>
+      <button class="btn btn-emerald" style="background:var(--emerald-soft); color:var(--emerald); border-color:var(--emerald-border);" onclick="overrideOrder('DELIVERED')">Mark Delivered (Train Bayesian Safe Prior)</button>
+      <button class="btn btn-rose" onclick="overrideOrder('RTO_RETURNED')">Mark RTO (Train Bayesian &amp; Buyer Risk Memory)</button>
+    </div>
+  </aside>
+
+  <div class="modal-wrap" id="pitchModal">
+    <div class="card modal-box">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+        <h3>Trojan Horse Client Pitch Mode</h3>
+        <button class="btn" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div class="field"><label>Prospect Brand Name</label><input id="pmBrand" value="UrbanThread" /></div>
+      <div class="field"><label>Average Order Value (₹)</label><input id="pmAov" type="number" value="2199" /></div>
+      <div class="field">
+        <label>D2C Sector</label>
+        <select id="pmSector">
+          <option value="fashion">Apparel &amp; Streetwear</option>
+          <option value="decor">Furniture &amp; Home Decor</option>
+          <option value="beauty">Skincare &amp; Perfumes</option>
+        </select>
+      </div>
+      <div class="field"><label>Personalized Pitch Link &amp; WhatsApp Copy</label><textarea id="pmCopy" rows="4" readonly></textarea></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="applyPitchBrand()">Apply Brand Now</button>
+        <button class="btn btn-cobalt" style="flex:1; justify-content:center;" onclick="copyPitchMessage()">Copy Pitch Text</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="roiModal">
+    <div class="card modal-box">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+        <h3>Client ROI vs GoKwik 3.5% Fee Calculator</h3>
+        <button class="btn" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div class="field"><label>Daily Orders: <span class="mono" id="rmOrdLbl">100</span></label><input type="range" id="rmOrd" min="20" max="500" step="10" value="100" oninput="calcModalRoi()" /></div>
+      <div class="field"><label>COD Share (%): <span class="mono" id="rmCodLbl">65%</span></label><input type="range" id="rmCod" min="20" max="90" step="5" value="65" oninput="calcModalRoi()" /></div>
+      <div class="field"><label>RTO Rate (%): <span class="mono" id="rmRtoLbl">28%</span></label><input type="range" id="rmRto" min="10" max="50" step="2" value="28" oninput="calcModalRoi()" /></div>
+      <div class="formula-box" id="rmOutput"></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="apiModal">
+    <div class="card modal-box">
+      <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+        <h3>Live Netlify + Supabase API Config</h3>
+        <button class="btn" onclick="closeAllOverlays()">✕</button>
+      </div>
+      <div class="field"><label>Netlify Base URL (leave empty on same domain)</label><input id="cfgApiBase" placeholder="https://your-site.netlify.app" /></div>
+      <div class="field"><label>Optional Security Secret (MG_ACCESS_SECRET)</label><input id="cfgApiSecret" type="password" placeholder="Optional x-mg-secret header" /></div>
+      <button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="saveApiConfig()">Save &amp; Test Live Connection</button>
+    </div>
+  </div>
+
+
+  <!-- Profile & Session Slide-Over Drawer -->
+  <aside class="drawer" id="profileDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="avatar-dot" id="prAvatar" style="width:38px; height:38px; font-size:0.9rem;">GF</span>
+        <div>
+          <h3 id="prTitle" style="font-size:1.02rem;">Guest Founder</h3>
+          <div id="prSubtitle" style="font-size:0.78rem; color:var(--subtle);">Guest Session</div>
+        </div>
+      </div>
+      <button class="btn" onclick="closeAllOverlays()">✕</button>
+    </div>
+
+    <div id="prStatusBanner" class="guest-banner"></div>
+
+    <div style="display:grid; gap:10px;">
+      <div class="field" style="margin:0;"><label>Full Name</label><input id="pfName" placeholder="Your Name" /></div>
+      <div class="field" style="margin:0;"><label>Brand / Store Name</label><input id="pfBrand" placeholder="e.g. UrbanThread" /></div>
+      <div class="field" style="margin:0;">
+        <label>Role</label>
+        <select id="pfRole">
+          <option value="Founder">Founder</option>
+          <option value="Ops Head">Ops Head</option>
+          <option value="Agency Admin">Agency Admin</option>
+          <option value="D2C Manager">D2C Manager</option>
+          <option value="Guest Explorer">Guest Explorer</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0;"><label>Phone / WhatsApp</label><input id="pfPhone" placeholder="9876543210" /></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field" style="margin:0;"><label>Default AOV (₹)</label><input id="pfAov" type="number" value="2199" /></div>
+        <div class="field" style="margin:0;">
+          <label>Sector</label>
+          <select id="pfSector">
+            <option value="fashion">Fashion</option>
+            <option value="decor">Furniture/Decor</option>
+            <option value="beauty">Skincare/Beauty</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; gap:8px; margin-top:4px;">
+      <button class="btn btn-emerald" style="justify-content:center;" onclick="saveUserProfile()">Save Profile &amp; Apply to War-Room</button>
+      <button class="btn btn-cobalt" id="pfSignInSwitchBtn" style="justify-content:center;" onclick="openModal('authModal')">Sign In / Create Account</button>
+      <button class="btn btn-rose" style="justify-content:center;" onclick="logoutSession()">Logout / Switch Account</button>
+    </div>
+  </aside>
+
+  <!-- Sign In / Sign Up / Continue as Guest Modal -->
+  <div class="modal-wrap" id="authModal">
+    <div class="card modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:1.08rem;">Access MarginGuard OS</h3>
+          <div style="font-size:0.78rem; color:var(--subtle);">Sign in to save your profile or continue instantly as Guest</div>
+        </div>
+        <button class="btn" onclick="continueAsGuestInApp()">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="mTabLogin" onclick="switchAuthModalTab('login')">Sign In</button>
+        <button class="auth-tab" id="mTabSignup" onclick="switchAuthModalTab('signup')">Create Account</button>
+      </div>
+
+      <div id="mAuthErr" style="display:none; padding:9px 11px; border-radius:8px; background:var(--rose-soft); color:var(--rose); border:1px solid var(--rose-border); font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
+
+      <div id="mLoginFields">
+        <div class="field"><label>Work Email</label><input type="email" id="mLiEmail" placeholder="founder@yourbrand.in" /></div>
+        <div class="field"><label>Password</label><input type="password" id="mLiPass" placeholder="Password" /></div>
+        <button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="modalLoginSubmit()">Sign In →</button>
+      </div>
+
+      <div id="mSignupFields" style="display:none;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label>Full Name</label><input id="mSuName" placeholder="Aarav Sharma" /></div>
+          <div class="field"><label>Brand Name</label><input id="mSuBrand" placeholder="UrbanThread" /></div>
+        </div>
+        <div class="field"><label>Work Email</label><input type="email" id="mSuEmail" placeholder="founder@yourbrand.in" /></div>
+        <div class="field"><label>Password (min. 6 chars)</label><input type="password" id="mSuPass" placeholder="Create password" /></div>
+        <button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="modalSignupSubmit()">Create Account &amp; Enter →</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; margin:14px 0; font-size:0.74rem; color:var(--subtle); font-weight:700;">
+        <span style="flex:1; height:1px; background:var(--border);"></span> OR <span style="flex:1; height:1px; background:var(--border);"></span>
+      </div>
+
+      <button class="btn btn-cobalt" style="width:100%; justify-content:center;" onclick="continueAsGuestInApp()">👤 Continue as Guest (Instant Access)</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const HIGH_RISK_PREFIXES = ['110', '201', '244', '302', '452', '800'];
+    const SHIPPING_RTO_COST = 185;
+    const BAYESIAN_ALPHA = 10;
+    const BAYESIAN_MU = 0.25;
+    const GIBBERISH_WORDS = ['asdf', 'qwerty', 'test', 'testing', 'fake', 'abcd', 'xxxx', 'none', 'na', 'null', 'demo'];
+    const ADDR_STOP_WORDS = new Set(['near', 'opp', 'opposite', 'behind', 'front', 'road', 'rd', 'street', 'st', 'lane', 'no', 'number', 'india', 'pin', 'sector', 'house', 'flat', 'floor', 'the', 'of', 'in', 'at']);
+    const COURIER_CATALOG = [
+      { code: 'SURFACE_SAVER', name: 'Shiprocket Surface', forwardCost: 65, reverseCost: 110, rtoMultiplier: 1.00 },
+      { code: 'DELHIVERY_STD', name: 'Delhivery Standard', forwardCost: 88, reverseCost: 120, rtoMultiplier: 0.80 },
+      { code: 'BLUEDART_AIR', name: 'BlueDart Air Express', forwardCost: 135, reverseCost: 145, rtoMultiplier: 0.62 }
+    ];
+
+    if (window.location.protocol === 'file:') {
+      document.getElementById('diagLink').href = './diagnostics.html';
+    }
+
+    function normalizeSlug(raw) {
+      return String(raw || 'demo-brand').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'demo-brand';
+    }
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function formatINR(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
+
+    function computeBayesProb(rto, total) {
+      return Number(((Math.max(0, rto) + BAYESIAN_ALPHA * BAYESIAN_MU) / (Math.max(0, total) + BAYESIAN_ALPHA)).toFixed(4));
+    }
+
+    function tokenizeAddr(addr, city = '') {
+      const norm = `${addr || ''} ${city || ''}`
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\bnagar\b|\bngr\b/g, 'nagar')
+        .replace(/\blakshmi\b|\blaxmi\b/g, 'laxmi')
+        .replace(/\bcolony\b|\bclny\b/g, 'colony');
+      const words = norm.split(/\s+/).filter(w => w.length >= 2 && !ADDR_STOP_WORDS.has(w));
+      const set = new Set(words);
+      for (const w of words) {
+        if (w.length >= 5) {
+          for (let i = 0; i <= w.length - 3; i++) set.add(`_${w.slice(i, i + 3)}`);
+        }
+      }
+      return set;
+    }
+
+    function jaccardAddr(a1, c1, a2, c2) {
+      const s1 = tokenizeAddr(a1, c1), s2 = tokenizeAddr(a2, c2);
+      if (!s1.size || !s2.size) return 0;
+      let inter = 0;
+      for (const t of s1) if (s2.has(t)) inter++;
+      return inter / (s1.size + s2.size - inter);
+    }
+
+    function selectOptimalCourierLocal(order, riskScore, fakeNdrMap = {}) {
+      const grossMargin = Number(order.amount || 0) * 0.45;
+      const baseDeliv = Math.max(0.15, Math.min(0.96, 1 - Number(riskScore || 25) / 100));
+      const pinPrefix = String(order.pincode || '000').slice(0, 3);
+      let best = null;
+      const options = COURIER_CATALOG.map(c => {
+        const fakeCount = Number(fakeNdrMap[`${c.code}::${pinPrefix}`] || 0);
+        const penalty = Math.min(0.18, fakeCount * 0.04);
+        const baseRto = Math.max(0.04, 1 - baseDeliv);
+        const effRto = Math.min(0.88, baseRto * c.rtoMultiplier + penalty);
+        const pDel = Math.max(0.12, Math.min(0.97, 1 - effRto));
+        const expectedProfit = Math.round(grossMargin * pDel - c.forwardCost - c.reverseCost * (1 - pDel));
+        const entry = { code: c.code, name: c.name, pDel: (pDel * 100).toFixed(1), forwardCost: c.forwardCost, expectedProfit };
+        if (!best || entry.expectedProfit > best.expectedProfit) best = entry;
+        return entry;
+      });
+      return { best, options };
+    }
+
+    function isGibberishText(text) {
+      const clean = String(text || '').toLowerCase().trim();
+      if (clean.length < 4) return true;
+      if (/(.)\1{3,}/.test(clean)) return true;
+      if (GIBBERISH_WORDS.some(w => new RegExp(`\\b${w}\\b`).test(clean))) return true;
+      const letters = clean.replace(/[^a-z]/g, '');
+      if (letters.length >= 6) {
+        const vowels = (letters.match(/[aeiou]/g) || []).length;
+        if (vowels / letters.length < 0.14) return true;
+      }
+      return false;
+    }
+
+    function isSuspiciousPhone(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      const ten = d.length >= 10 ? d.slice(-10) : d;
+      if (ten.length !== 10 || !/^[6-9]/.test(ten)) return true;
+      if (/^(\d)\1{6,}$/.test(ten)) return true;
+      if ('1234567890'.includes(ten) || '9876543210'.includes(ten)) return true;
+      return false;
+    }
+
+    function score14Signals(o, zoneAlert = null, preserveDb = false) {
+      if (preserveDb && Array.isArray(o.risk_breakdown) && o.risk_breakdown.length > 0 && Number(o.risk_score) > 0) {
+        const arb = selectOptimalCourierLocal(o, Number(o.risk_score), state.fakeNdrZonePenalties);
+        return {
+          ...o,
+          breakdown: o.risk_breakdown.map(b => ({ signal: b.signal || b.label, pts: Number(b.pts) })),
+          risk_score: Math.min(99, Number(o.risk_score)),
+          expected_rto_loss: Math.round(Number(o.expected_rto_loss || 0)),
+          courier_partner: o.courier_partner || arb.best.name,
+          courier_expected_profit: Number(o.courier_expected_profit) || arb.best.expectedProfit,
+          courierOptions: arb.options
+        };
+      }
+
+      const amount = Number(o.amount || 0);
+      const mode = String(o.payment_mode || 'COD').toUpperCase();
+      const pin = String(o.pincode || '').replace(/\s+/g, '');
+      const pinPrefix = pin.slice(0, 3);
+      const addr = String(o.address_line || '').trim();
+      let score = 10;
+      const breakdown = [{ signal: 'Base Fulfillment Risk', pts: 10 }];
+
+      if (mode === 'COD') { score += 26; breakdown.push({ signal: 'Cash on Delivery (COD) Mode', pts: 26 }); }
+      else if (mode === 'PARTIAL_COD') { score += 8; breakdown.push({ signal: 'Partial COD (Token Paid)', pts: 8 }); }
+
+      if (amount >= 4500 && mode === 'COD') { score += 20; breakdown.push({ signal: 'Ultra High-AOV COD (≥ ₹4,500)', pts: 20 }); }
+      else if (amount >= 1999 && mode === 'COD') { score += 14; breakdown.push({ signal: 'High-AOV COD (≥ ₹1,999)', pts: 14 }); }
+
+      if (HIGH_RISK_PREFIXES.some(p => pin.startsWith(p))) { score += 15; breakdown.push({ signal: `High-RTO Pincode Zone (${pinPrefix}xxx)`, pts: 15 }); }
+      if (!/^[1-9][0-9]{5}$/.test(pin)) { score += 18; breakdown.push({ signal: 'Invalid 6-Digit Indian Pincode', pts: 18 }); }
+
+      if (addr.length < 15 || isGibberishText(addr) || isGibberishText(o.customer_name)) {
+        score += 18; breakdown.push({ signal: 'Incomplete / Gibberish Address or Name', pts: 18 });
+      } else if (!/\d/.test(addr)) {
+        score += 7; breakdown.push({ signal: 'Missing House/Flat Number', pts: 7 });
+      }
+
+      if (isSuspiciousPhone(o.phone)) { score += 22; breakdown.push({ signal: 'Invalid / Pattern Mobile Number', pts: 22 }); }
+      if (o.repeat_rto > 0) { const p = Math.min(35, o.repeat_rto * 25); score += p; breakdown.push({ signal: `Repeat RTO Buyer (${o.repeat_rto} prior RTO)`, pts: p }); }
+      if (o.dup_24h) { score += 20; breakdown.push({ signal: 'Duplicate Phone Velocity (24h)', pts: 20 }); }
+      if (o.late_night && mode === 'COD') { score += 9; breakdown.push({ signal: 'Late-Night Impulse COD (11 PM–4 AM IST)', pts: 9 }); }
+      if (zoneAlert && String(o.city || '').toLowerCase().includes(zoneAlert.toLowerCase())) {
+        score += 14; breakdown.push({ signal: `Active Courier Congestion (${o.city})`, pts: 14 });
+      }
+
+      // Signal 11: Coordinated COD Attack Cluster
+      if (o.attack_cluster_id) {
+        score += 30;
+        breakdown.push({ signal: `Coordinated Attack Cluster [${o.attack_cluster_id}] (${o.cluster_reason || 'IP / Fuzzy Address Match'})`, pts: 30 });
+      }
+
+      // Signal 12 & 13: Self-Learning Bayesian Pincode & SKU Priors
+      const pinPrior = state.bayesianPriors.find(p => p.entity_type === 'pincode' && p.entity_value === pinPrefix);
+      if (pinPrior && pinPrior.total_orders >= 3) {
+        const delta = Math.max(-15, Math.min(25, Math.round((pinPrior.smoothed_rto_prob - BAYESIAN_MU) * 60)));
+        if (Math.abs(delta) >= 3) {
+          score += delta;
+          breakdown.push({ signal: `Bayesian Pincode Prior (${pinPrefix}xxx → ${Math.round(pinPrior.smoothed_rto_prob * 100)}% RTO)`, pts: delta });
+        }
+      }
+
+      const skuPrior = state.bayesianPriors.find(p => p.entity_type === 'sku' && p.entity_value === String(o.sku || '').toLowerCase());
+      if (skuPrior && skuPrior.total_orders >= 3) {
+        const delta = Math.max(-10, Math.min(20, Math.round((skuPrior.smoothed_rto_prob - BAYESIAN_MU) * 50)));
+        if (Math.abs(delta) >= 4) {
+          score += delta;
+          breakdown.push({ signal: `Bayesian SKU Prior [${o.sku}] (${Math.round(skuPrior.smoothed_rto_prob * 100)}% RTO)`, pts: delta });
+        }
+      }
+
+      // Signal 14: Toxic Meta Ad Creative Prior
+      const adPrior = state.bayesianPriors.find(p => p.entity_type === 'ad_content' && p.entity_value === String(o.utm_content || '').toLowerCase());
+      if (adPrior && adPrior.smoothed_rto_prob >= 0.42) {
+        const adPts = Math.min(18, Math.round((adPrior.smoothed_rto_prob - 0.25) * 45));
+        score += adPts;
+        breakdown.push({ signal: `Toxic Meta Ad Creative [${o.utm_content}] (${Math.round(adPrior.smoothed_rto_prob * 100)}% RTO)`, pts: adPts });
+      }
+
+      score = Math.max(5, Math.min(99, Math.round(score)));
+      const expected_rto_loss = Math.round((score / 100) * (SHIPPING_RTO_COST + amount * 0.08));
+      const arb = selectOptimalCourierLocal(o, score, state.fakeNdrZonePenalties);
+
+      return {
+        ...o,
+        risk_score: score,
+        expected_rto_loss,
+        breakdown,
+        courier_partner: arb.best.name,
+        courier_expected_profit: arb.best.expectedProfit,
+        courierOptions: arb.options
+      };
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let state = {
+      brand: params.get('brand') || 'UrbanThread',
+      aov: Number(params.get('aov')) || 2199,
+      sector: params.get('sector') || 'fashion',
+      mode: localStorage.getItem('mg_mode') || 'sim',
+      apiBase: localStorage.getItem('mg_api_base') || '',
+      apiSecret: localStorage.getItem('mg_api_secret') || '',
+      orders: [], plans: [], flaggedIds: [], healingEvents: [],
+      bayesianPriors: [],
+      fakeNdrZonePenalties: {},
+      liveIntelligence: null,
+      preDispatchSaved: 185, postDispatchSaved: 0,
+      selectedOrderUid: null, lastDiscount: 50, lastPartialCod: 199, hasNotifiedEmptyLive: false
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+
+    function switchIntelTab(tab) {
+      document.getElementById('itabAds').classList.toggle('active', tab === 'ads');
+      document.getElementById('itabClusters').classList.toggle('active', tab === 'clusters');
+      document.getElementById('itabCashflow').classList.toggle('active', tab === 'cashflow');
+      document.getElementById('paneAds').classList.toggle('active', tab === 'ads');
+      document.getElementById('paneClusters').classList.toggle('active', tab === 'clusters');
+      document.getElementById('paneCashflow').classList.toggle('active', tab === 'cashflow');
+    }
+
+    function generateSeedOrders() {
+      const base = Math.max(799, state.aov);
+      const slug = normalizeSlug(state.brand);
+      const px = state.brand.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'MG';
+
+      state.bayesianPriors = [
+        { entity_type: 'pincode', entity_value: '302', total_orders: 28, rto_orders: 14, delivered_orders: 14, smoothed_rto_prob: computeBayesProb(14, 28) },
+        { entity_type: 'pincode', entity_value: '110', total_orders: 35, rto_orders: 16, delivered_orders: 19, smoothed_rto_prob: computeBayesProb(16, 35) },
+        { entity_type: 'sku', entity_value: 'oversized-tee-xl', total_orders: 22, rto_orders: 11, delivered_orders: 11, smoothed_rto_prob: computeBayesProb(11, 22) },
+        { entity_type: 'ad_content', entity_value: 'reel_hook_03', total_orders: 18, rto_orders: 12, delivered_orders: 6, smoothed_rto_prob: computeBayesProb(12, 18) },
+        { entity_type: 'pincode', entity_value: '560', total_orders: 30, rto_orders: 2, delivered_orders: 28, smoothed_rto_prob: computeBayesProb(2, 30) }
+      ];
+      state.fakeNdrZonePenalties = {};
+
+      const raw = [
+        { id: `#${px}-9041`, customer_name: 'Rohan asdf', phone: '9999999999', address_line: 'Near Bus Stand', city: 'Jaipur', pincode: '302018', amount: Math.round(base * 1.3), payment_mode: 'COD', status: 'PENDING', sku: 'oversized-tee-xl', utm_campaign: 'Q4_Scale', utm_content: 'reel_hook_03', browser_ip: '49.36.122.14', repeat_rto: 1, late_night: true },
+        { id: `#${px}-9042`, customer_name: 'Ananya Sharma', phone: '9845123401', address_line: 'Flat 402, Indiranagar 100ft Rd', city: 'Bengaluru', pincode: '560034', amount: Math.round(base * 0.9), payment_mode: 'PREPAID', status: 'DISPATCHED', sku: 'classic-polo-m', utm_campaign: 'Q4_Scale', utm_content: 'ugc_review_01', browser_ip: '106.51.44.9' },
+        { id: `#${px}-9043`, customer_name: 'Vikram Singh', phone: '9811456720', address_line: 'Gali 4 Laxmi Ngr East', city: 'Delhi', pincode: '110092', amount: Math.round(base * 1.45), payment_mode: 'COD', status: 'PENDING', sku: 'oversized-tee-xl', utm_campaign: 'Q4_Scale', utm_content: 'reel_hook_03', browser_ip: '103.88.14.77' },
+        { id: `#${px}-9044`, customer_name: 'Rahul K.', phone: '9811998871', address_line: 'Gali No 4, Lakshmi Nagar East', city: 'Delhi', pincode: '110092', amount: Math.round(base * 1.45), payment_mode: 'COD', status: 'PENDING', sku: 'oversized-tee-xl', utm_campaign: 'Q4_Scale', utm_content: 'reel_hook_03', browser_ip: '103.88.14.77' },
+        { id: `#${px}-9045`, customer_name: 'Amit Verma', phone: '9717665542', address_line: 'Gali 4 Lakshmi Ngr East Delhi', city: 'Delhi', pincode: '110092', amount: Math.round(base * 1.35), payment_mode: 'COD', status: 'PENDING', sku: 'oversized-tee-xl', utm_campaign: 'Q4_Scale', utm_content: 'reel_hook_03', browser_ip: '103.88.14.77' },
+        { id: `#${px}-9046`, customer_name: 'Meera Nair', phone: '9820345611', address_line: 'B-12 Pali Hill, Bandra West', city: 'Mumbai', pincode: '400050', amount: Math.round(base * 1.1), payment_mode: 'PREPAID', status: 'DISPATCHED', sku: 'linen-shirt-l', utm_campaign: 'Retargeting', utm_content: 'ugc_review_01', browser_ip: '115.98.21.4' },
+        { id: `#${px}-9047`, customer_name: 'Sana Khan', phone: '9837112290', address_line: 'House 28, Civil Lines Main Road', city: 'Rampur', pincode: '244901', amount: Math.round(base * 1.05), payment_mode: 'PARTIAL_COD', status: 'PENDING', sku: 'linen-shirt-l', utm_campaign: 'Q4_Scale', utm_content: 'carousel_festive_02', browser_ip: '157.42.19.8' },
+        { id: `#${px}-9048`, customer_name: 'Test User', phone: '1234567890', address_line: 'qwerty road', city: 'Indore', pincode: '452001', amount: Math.round(base * 2.1), payment_mode: 'COD', status: 'PENDING', sku: 'heavy-hoodie-xl', utm_campaign: 'Q4_Scale', utm_content: 'reel_hook_03', browser_ip: '49.36.122.14' },
+        { id: `#${px}-9049`, customer_name: 'Kabir Mehta', phone: '9823445512', address_line: 'Plot 19, Koregaon Park Lane 5', city: 'Pune', pincode: '411001', amount: Math.round(base * 0.85), payment_mode: 'COD', status: 'DISPATCHED', sku: 'classic-polo-m', utm_campaign: 'Retargeting', utm_content: 'carousel_festive_02', browser_ip: '182.73.11.6' },
+        { id: `#${px}-9050`, customer_name: 'Devansh Joshi', phone: '9989012345', address_line: 'Tower B, Hitech City', city: 'Hyderabad', pincode: '500081', amount: Math.round(base * 0.95), payment_mode: 'PREPAID', status: 'DISPATCHED', sku: 'classic-polo-m', utm_campaign: 'Retargeting', utm_content: 'ugc_review_01', browser_ip: '122.169.3.1' }
+      ];
+
+      // Auto-detect coordinated attack clusters locally via IP + Fuzzy Jaccard Similarity!
+      for (let i = 0; i < raw.length; i++) {
+        for (let j = i + 1; j < raw.length; j++) {
+          const sameIpDiffPhone = raw[i].browser_ip && raw[i].browser_ip === raw[j].browser_ip && raw[i].phone !== raw[j].phone;
+          const sim = jaccardAddr(raw[i].address_line, raw[i].city, raw[j].address_line, raw[j].city);
+          if (sameIpDiffPhone || (sim >= 0.72 && raw[i].phone !== raw[j].phone && raw[i].payment_mode === 'COD')) {
+            const cid = raw[i].attack_cluster_id || `ATK-${raw[i].pincode.slice(0, 3)}-${i + 1}X`;
+            const reason = sameIpDiffPhone
+              ? `Shared IP (${raw[i].browser_ip}) across burner phones`
+              : `Fuzzy Address Match (${Math.round(sim * 100)}%)`;
+            raw[i].attack_cluster_id = cid; raw[i].cluster_reason = reason;
+            raw[j].attack_cluster_id = cid; raw[j].cluster_reason = reason;
+          }
+        }
+      }
+
+      state.orders = raw.map(o => score14Signals({ ...o, uid: `${slug}::${o.id}` }));
+      state.healingEvents = [
+        { order_id: `#${px}-9018`, category: 'PRE_DISPATCH', trigger_reason: 'WA_CUSTOMER_CANCEL', auto_action: 'Fake COD cancelled via Meta Utility Template before pickup', saved_amount: 185 }
+      ];
+      state.preDispatchSaved = 185;
+      state.postDispatchSaved = 0;
+      state.liveIntelligence = null;
+    }
+
+    function computeLocalIntelligence() {
+      let prepaidImmediate = 0, expectedCodT7 = 0;
+      const adMap = {}, clusterMap = {};
+
+      for (const o of state.orders) {
+        const amt = Number(o.amount || 0);
+        const risk = Number(o.risk_score || 0);
+        if (o.payment_mode === 'PREPAID' && o.status !== 'HOLD' && o.status !== 'RTO_RETURNED') {
+          prepaidImmediate += amt;
+        } else if (o.status !== 'HOLD' && o.status !== 'RTO_RETURNED') {
+          expectedCodT7 += amt * Math.max(0.2, 1 - risk / 100);
+        }
+
+        const adKey = String(o.utm_content || 'none');
+        if (adKey && adKey !== 'none') {
+          if (!adMap[adKey]) {
+            adMap[adKey] = { utm_content: adKey, utm_campaign: o.utm_campaign || 'meta_ads', totalOrders: 0, highRiskOrRto: 0, fakeRoasRevenue: 0, trueNetRevenue: 0, estWastedAdBurn: 0 };
+          }
+          const a = adMap[adKey];
+          a.totalOrders++;
+          a.fakeRoasRevenue += amt;
+          if (risk >= 68 || o.status === 'HOLD' || o.status === 'RTO_RETURNED') {
+            a.highRiskOrRto++;
+            a.estWastedAdBurn += Math.round(amt * 0.28 + 185);
+          } else {
+            a.trueNetRevenue += amt;
+          }
+        }
+
+        if (o.attack_cluster_id) {
+          if (!clusterMap[o.attack_cluster_id]) {
+            clusterMap[o.attack_cluster_id] = { clusterId: o.attack_cluster_id, orderIds: [], totalExposure: 0, city: o.city, reason: o.cluster_reason || 'Shared IP / Fuzzy Address Match', allHeld: true };
+          }
+          const c = clusterMap[o.attack_cluster_id];
+          c.orderIds.push(o.id);
+          c.totalExposure += Number(o.expected_rto_loss || 0);
+          if (o.status !== 'HOLD') c.allHeld = false;
+        }
+      }
+
+      const toxicAds = Object.values(adMap).map(a => ({
+        ...a,
+        toxicRatePct: a.totalOrders ? Math.round((a.highRiskOrRto / a.totalOrders) * 100) : 0,
+        verdict: a.totalOrders >= 2 && (a.highRiskOrRto / a.totalOrders) >= 0.45 ? 'PAUSE AD' : 'HEALTHY'
+      })).sort((a, b) => b.toxicRatePct - a.toxicRatePct);
+
+      const t7Total = Math.round(prepaidImmediate + expectedCodT7);
+      const safeDailyAdCap = Math.round((t7Total * 0.45 * 0.65) / 7);
+
+      return {
+        toxicAds,
+        attackClusters: Object.values(clusterMap).map(c => ({ ...c, count: c.orderIds.length })),
+        cashflow: { prepaidImmediate: Math.round(prepaidImmediate), expectedCodT7Inflow: Math.round(expectedCodT7), t7TotalCashflow: t7Total, safeDailyAdCap },
+        bayesianPriors: state.bayesianPriors
+      };
+    }
+
+    function renderIntelligenceDeck() {
+      const intel = state.liveIntelligence || computeLocalIntelligence();
+
+      // 1. Toxic Meta Ads Table
+      const adsBody = document.getElementById('toxicAdsBody');
+      if (!intel.toxicAds.length) {
+        adsBody.innerHTML = '<tr><td colspan="7" style="color:var(--subtle); text-align:center; padding:18px;">No UTM-tagged orders yet — pass utm_content in Shopify URLs to detect Fake ROAS ads.</td></tr>';
+      } else {
+        adsBody.innerHTML = intel.toxicAds.map(a => {
+          const isBad = a.verdict === 'PAUSE AD';
+          return `
+            <tr>
+              <td><strong class="mono">${escapeHtml(a.utm_content)}</strong><div style="font-size:0.72rem; color:var(--subtle);">${escapeHtml(a.utm_campaign)}</div></td>
+              <td class="mono">${a.totalOrders}</td>
+              <td><span class="badge ${isBad ? 'b-high' : 'b-low'} mono">${a.toxicRatePct}% (${a.highRiskOrRto}/${a.totalOrders})</span></td>
+              <td class="mono" style="text-decoration:${isBad ? 'line-through' : 'none'}; color:var(--subtle);">${formatINR(a.fakeRoasRevenue)}</td>
+              <td class="mono" style="font-weight:700; color:var(--emerald);">${formatINR(a.trueNetRevenue)}</td>
+              <td class="mono" style="font-weight:700; color:${isBad ? 'var(--rose)' : 'var(--muted)'};">${formatINR(a.estWastedAdBurn)}</td>
+              <td>${isBad
+                ? `<button class="btn btn-rose js-pause-ad" style="padding:4px 9px; font-size:0.72rem;" data-ad="${escapeHtml(a.utm_content)}" data-rate="${a.toxicRatePct}" data-burn="${a.estWastedAdBurn}">Pause Brief ↗</button>`
+                : `<span class="badge b-low">SCALE SAFE</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+        adsBody.querySelectorAll('.js-pause-ad').forEach(btn => {
+          btn.addEventListener('click', () => copyToxicAdBrief(btn.dataset.ad, Number(btn.dataset.rate), Number(btn.dataset.burn)));
+        });
+      }
+
+      // 2. Coordinated COD Attack Clusters
+      const clusters = intel.attackClusters || [];
+      document.getElementById('clusterCountBadge').textContent = `(${clusters.length})`;
+      const clGrid = document.getElementById('attackClustersGrid');
+      if (!clusters.length) {
+        clGrid.innerHTML = '<div style="font-size:0.84rem; color:var(--subtle); padding:10px;">No coordinated burner-phone or fuzzy-address COD attack clusters detected in the last 48 hours.</div>';
+      } else {
+        clGrid.innerHTML = clusters.map(c => `
+          <div class="cluster-box ${c.allHeld ? 'safe' : ''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong class="mono" style="color:${c.allHeld ? 'var(--emerald)' : 'var(--rose)'};">🕸️ ${escapeHtml(c.clusterId)}</strong>
+                <span class="badge ${c.allHeld ? 'b-low' : 'b-high'} mono">${c.allHeld ? 'QUARANTINED' : c.count + ' LINKED ORDERS'}</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--ink); font-weight:600; margin-bottom:4px;">${escapeHtml(c.reason || 'Shared IP / Fuzzy Address Cluster')} (${escapeHtml(c.city)})</div>
+              <div class="mono" style="font-size:0.75rem; color:var(--muted);">Orders: ${escapeHtml(c.orderIds.join(', '))} • Exposure: ${formatINR(c.totalExposure)}</div>
+            </div>
+            ${c.allHeld
+              ? '<div style="font-size:0.78rem; font-weight:700; color:var(--emerald);">✓ All linked COD orders safely held before pickup</div>'
+              : `<button class="btn btn-rose js-quarantine-cluster" style="width:100%; justify-content:center; background:var(--rose); color:#fff; border-color:var(--rose);" data-cluster="${escapeHtml(c.clusterId)}">🛡️ Quarantine Entire Cluster (${c.count} Orders)</button>`}
+          </div>
+        `).join('');
+        clGrid.querySelectorAll('.js-quarantine-cluster').forEach(btn => {
+          btn.addEventListener('click', () => quarantineAttackCluster(btn.dataset.cluster));
+        });
+      }
+
+      // 3. T+7 Cashflow & Bayesian Priors
+      const cf = intel.cashflow || {};
+      document.getElementById('cfPrepaid').textContent = formatINR(cf.prepaidImmediate || 0);
+      document.getElementById('cfCodT7').textContent = formatINR(cf.expectedCodT7Inflow || 0);
+      document.getElementById('cfTotal').textContent = formatINR(cf.t7TotalCashflow || 0);
+      document.getElementById('cfAdCap').textContent = `${formatINR(cf.safeDailyAdCap || 0)} / day`;
+
+      const priors = (intel.bayesianPriors || []).slice(0, 6);
+      document.getElementById('bayesianList').innerHTML = priors.map(p => {
+        const pct = Math.round(Number(p.smoothed_rto_prob || 0.25) * 100);
+        const barColor = pct >= 42 ? 'var(--rose)' : pct >= 28 ? 'var(--amber)' : 'var(--emerald)';
+        return `
+          <div class="bayes-item">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+              <strong><span class="mono" style="color:var(--subtle);">${escapeHtml(p.entity_type).toUpperCase()}</span> ${escapeHtml(p.entity_value)}</strong>
+              <span class="mono" style="font-weight:800; color:${barColor};">${pct}% RTO</span>
+            </div>
+            <div style="font-size:0.72rem; color:var(--subtle); margin-top:2px;">Learned from ${p.total_orders} orders (${p.rto_orders} RTO / ${p.delivered_orders || 0} Deliv)</div>
+            <div class="bayes-bar-track"><div class="bayes-bar-fill" style="width:${Math.min(100, pct)}%; background:${barColor};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyToxicAdBrief(adName, ratePct, burnAmt) {
+      const text = `🚨 MarginGuard Toxic Ad Alert (${state.brand}): Creative "${adName}" has ${ratePct}% high-risk/RTO COD rate (Est. wasted ad + shipping burn: ${formatINR(burnAmt)}). Recommend pausing this adset & shifting budget to healthy creatives.`;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(`Pause brief copied for "${adName}" (${ratePct}% RTO)!`);
+    }
+
+    async function quarantineAttackCluster(clusterId) {
+      const targets = state.orders.filter(o => o.attack_cluster_id === clusterId && o.status !== 'HOLD');
+      if (!targets.length) return;
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/quarantine-cluster`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({ brandSlug: normalizeSlug(state.brand), clusterId })
+          });
+          if (!res.ok) { showToast(`Cluster quarantine error (${res.status})`); return; }
+        } catch (e) { showToast(e.message); return; }
+      }
+
+      const saved = targets.reduce((s, o) => s + Number(o.expected_rto_loss || 185), 0);
+      targets.forEach(o => { o.status = 'HOLD'; });
+      state.preDispatchSaved += saved;
+      state.healingEvents.unshift({
+        order_id: clusterId,
+        category: 'CLUSTER_QUARANTINE',
+        trigger_reason: `COORDINATED_ATTACK_${clusterId}`,
+        auto_action: `Quarantined ${targets.length} linked burner-phone COD orders in cluster ${clusterId}`,
+        saved_amount: saved
+      });
+      state.liveIntelligence = null;
+      renderOrders();
+      renderHealingFeed();
+      renderIntelligenceDeck();
+      showToast(`🛡️ Quarantined ${clusterId}: ${targets.length} fake orders held (+${formatINR(saved)} saved)`);
+    }
+
+    async function simulateFakeNdrProof() {
+      const target = state.orders.find(o => o.status === 'DISPATCHED' || o.payment_mode === 'COD') || state.orders[0];
+      if (!target) return;
+
+      const istTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const proofMsg = `FAKE-NDR PROOF (${istTime} IST): Buyer on ${target.id} confirmed rider NEVER called — escalation ticket logged & ${target.courier_partner} penalized in ${String(target.pincode).slice(0,3)}xxx`;
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/self-heal-webhook`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({ brandSlug: normalizeSlug(state.brand), uid: target.uid, orderId: target.id, eventType: 'FAKE_NDR_CONFIRMED' })
+          });
+          if (!res.ok) { showToast(`Fake-NDR webhook error (${res.status})`); return; }
+        } catch (e) { showToast(e.message); return; }
+      }
+
+      // Penalize courier locally so Courier Arbitrage immediately reroutes away from unreliable courier!
+      const cCode = String(target.courier_partner || '').toLowerCase().includes('bluedart') ? 'BLUEDART_AIR'
+        : String(target.courier_partner || '').toLowerCase().includes('delhivery') ? 'DELHIVERY_STD' : 'SURFACE_SAVER';
+      const zKey = `${cCode}::${String(target.pincode || '000').slice(0, 3)}`;
+      state.fakeNdrZonePenalties[zKey] = (state.fakeNdrZonePenalties[zKey] || 0) + 1;
+
+      state.postDispatchSaved += 265;
+      state.healingEvents.unshift({
+        order_id: target.id,
+        category: 'FAKE_NDR_PROOF',
+        trigger_reason: 'WA_BUYER_NO_CALL_PROOF',
+        auto_action: proofMsg,
+        saved_amount: 265
+      });
+      state.orders = state.orders.map(o => score14Signals(o));
+      document.getElementById('st4Val').textContent = `Fake-NDR Caught (${target.id})`;
+      renderOrders();
+      renderHealingFeed();
+      showToast(`🚨 Anti-Fake-NDR Proof Logged for ${target.id} (+₹265 saved)`);
+    }
+
+    function updateKPIs() {
+      const highRisk = state.orders.filter(o => o.risk_score >= 68).length;
+      const exposure = state.orders
+        .filter(o => o.status === 'PENDING' || o.status === 'VERIFYING')
+        .reduce((s, o) => s + Number(o.expected_rto_loss || 0), 0);
+      document.getElementById('kpiTotal').textContent = state.orders.length;
+      document.getElementById('kpiRiskCount').textContent = `${highRisk} High-Risk COD flagged`;
+      document.getElementById('kpiExposure').textContent = formatINR(exposure);
+      document.getElementById('kpiSaved').textContent = formatINR(state.preDispatchSaved + state.postDispatchSaved);
+      document.getElementById('kpiSplitMeta').textContent = `Pre-Dispatch: ${formatINR(state.preDispatchSaved)} • NDR: ${formatINR(state.postDispatchSaved)}`;
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById('orderSearch').value || '').toLowerCase();
+      const rows = state.orders.filter(o => {
+        const sigs = (o.breakdown || []).map(b => b.signal).join(' ');
+        return `${o.id} ${o.customer_name} ${o.city} ${o.pincode} ${o.status} ${o.utm_content || ''} ${o.attack_cluster_id || ''} ${sigs}`.toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('ordersBody');
+      tbody.innerHTML = rows.map(o => {
+        const riskClass = o.risk_score >= 75 ? 'b-high' : o.risk_score >= 55 ? 'b-med' : 'b-low';
+        const stClass = (o.status === 'HOLD' || o.status === 'RTO_RETURNED') ? 'b-high'
+          : (o.status === 'VERIFYING' || o.status === 'PARTIAL_COD_SENT') ? 'b-med'
+          : (o.status === 'DISPATCHED' || o.status === 'DELIVERED') ? 'b-low' : 'b-info';
+        const topSignal = (o.breakdown || []).filter(b => b.pts >= 14)[0]?.signal || 'Clean address & phone';
+        const clusterTag = o.attack_cluster_id ? `<span class="badge b-high mono" style="margin-left:5px; font-size:0.65rem;">🕸️ ${escapeHtml(o.attack_cluster_id)}</span>` : '';
+        return `
+          <tr data-order-uid="${escapeHtml(o.uid || o.id)}">
+            <td class="mono" style="font-weight:700;">${escapeHtml(o.id)}<div style="font-size:0.68rem; color:var(--subtle); font-weight:500;">${escapeHtml(o.courier_partner || 'Surface')}</div></td>
+            <td>
+              <strong>${escapeHtml(o.customer_name)}</strong> <span style="font-size:0.74rem;color:var(--subtle);">• ${escapeHtml(o.city)} (${escapeHtml(o.pincode)})</span>${clusterTag}
+              <div style="font-size:0.73rem; color:${o.risk_score >= 68 ? 'var(--rose)' : 'var(--subtle)'};">${escapeHtml(topSignal)}</div>
+            </td>
+            <td class="mono">${escapeHtml(o.payment_mode)} • ${formatINR(o.amount)}<div style="font-size:0.68rem; color:var(--subtle);">Ad: ${escapeHtml(o.utm_content || 'organic')}</div></td>
+            <td><span class="badge ${riskClass} mono">${o.risk_score}/100</span></td>
+            <td class="mono" style="font-weight:700; color:var(--rose);">${formatINR(o.expected_rto_loss)}</td>
+            <td><span class="badge ${stClass}">${escapeHtml(o.status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+      tbody.querySelectorAll('tr[data-order-uid]').forEach(tr => {
+        tr.addEventListener('click', () => openMathDrawer(tr.getAttribute('data-order-uid')));
+      });
+      updateKPIs();
+      renderIntelligenceDeck();
+    }
+
+    function renderHealingFeed() {
+      document.getElementById('healingFeed').innerHTML = state.healingEvents.map(ev => `
+        <div class="feed-item healed">
+          <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+            <strong class="mono">${escapeHtml(ev.order_id)}</strong>
+            <span class="mono" style="color:var(--emerald); font-weight:700;">+${formatINR(ev.saved_amount)}</span>
+          </div>
+          <div style="color:var(--ink); font-weight:600;">${escapeHtml(ev.auto_action)}</div>
+          <div style="font-size:0.7rem; color:var(--subtle); margin-top:2px;">${escapeHtml(ev.category || 'PRE_DISPATCH')} • ${escapeHtml(ev.trigger_reason)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPlans() {
+      document.getElementById('plansContainer').innerHTML = state.plans.map((p, idx) => `
+        <div class="card plan-card ${idx === 0 ? 'recommended' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="plan-tag ${idx === 0 ? 'tag-emerald' : idx === 1 ? 'tag-cobalt' : 'tag-amber'}">${idx === 0 ? 'RECOMMENDED • PARTIAL COD' : idx === 1 ? 'UPI INCENTIVE' : 'PROFIT ARBITRAGE'}</span>
+              <span class="mono" style="font-size:0.74rem; color:var(--subtle);">${escapeHtml(p.id)}</span>
+            </div>
+            <h3 style="font-size:1rem; margin-bottom:6px;">${escapeHtml(p.name)}</h3>
+            <p style="font-size:0.81rem; color:var(--muted);">${escapeHtml(p.action)}</p>
+          </div>
+          <div>
+            <div class="plan-metrics" style="margin-bottom:12px;">
+              <div><div class="pm-label">Net Margin Protected</div><div class="pm-val mono" style="color:var(--emerald);">+${formatINR(p.netSavings)}</div></div>
+              <div><div class="pm-label">Risk Drop / Msg Cost</div><div class="pm-val mono">-${Number(p.riskDropPercent) || 0}% • ${formatINR(p.executionCost)}</div></div>
+            </div>
+            <button class="btn ${idx === 0 ? 'btn-emerald' : 'btn-cobalt'}" style="width:100%; justify-content:center;" onclick="executePlan('${escapeHtml(p.id)}')">Execute ${escapeHtml(p.name)} →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function parseLocalIntent(cmd) {
+      const lower = cmd.toLowerCase();
+      const partialMatch = lower.match(/(?:partial|token).*?(?:₹|rs\.?)?\s*(\d{2,3})|(?:₹|rs\.?)\s*(199|149|99|299)/);
+      const discMatch = lower.match(/(?:upi|discount|off).*?(?:₹|rs\.?)?\s*(\d{2,3})|(?:₹|rs\.?)\s*(50|75|100)/);
+      const threshMatch = lower.match(/(\d{2})\s*\+/);
+      let zone = null;
+      for (const c of ['jaipur', 'delhi', 'indore', 'patna', 'ghaziabad', 'rampur']) {
+        if (lower.includes(c)) { zone = c; break; }
+      }
+      return {
+        intent_summary: zone ? `14-Signal Bayesian + ${zone.toUpperCase()} Guard` : '14-Signal Bayesian + Attack Guard',
+        risk_threshold: threshMatch ? Number(threshMatch[1]) : 68,
+        prepaid_discount: discMatch ? Number(discMatch[1] || discMatch[2]) : 50,
+        partial_cod_amount: partialMatch ? Number(partialMatch[1] || partialMatch[2]) : 199,
+        zone_alert: zone
+      };
+    }
+
+    async function runCommandEngine(overrideCmd) {
+      if (overrideCmd) document.getElementById('cmdInput').value = overrideCmd;
+      const cmd = document.getElementById('cmdInput').value.trim();
+      if (!cmd) return;
+
+      const t0 = performance.now();
+      ['st1','st2','st3','st4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('done'); el.classList.add('active');
+      });
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/agent-brain`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({ command: cmd, brandSlug: normalizeSlug(state.brand) })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            state.plans = data.simulation.plans;
+            state.flaggedIds = data.simulation.flaggedIds;
+            state.lastDiscount = data.parsedIntent.prepaid_discount || 50;
+            state.lastPartialCod = data.parsedIntent.partial_cod_amount || 199;
+            finishPipeline(data.parsedIntent.intent_summary, data.simulation.flaggedCount, `${data.latencyMs}ms`, data.modelUsed || 'Live AI');
+            renderPlans();
+            showToast(`Live v4.0 Engine Synced (${data.modelUsed})`);
+            return;
+          }
+        } catch (err) {
+          console.warn('Live fallback:', err.message);
+        }
+      }
+
+      const intent = parseLocalIntent(cmd);
+      state.lastDiscount = intent.prepaid_discount;
+      state.lastPartialCod = intent.partial_cod_amount;
+      state.orders = state.orders.map(o => score14Signals(o, intent.zone_alert));
+
+      const flagged = state.orders.filter(o => (o.status === 'PENDING' || o.status === 'VERIFYING') && o.risk_score >= intent.risk_threshold);
+      const totalExp = flagged.reduce((s, o) => s + o.expected_rto_loss, 0);
+      state.flaggedIds = flagged.map(o => o.uid || o.id);
+
+      state.plans = [
+        {
+          id: 'PLAN_A', name: `Partial COD Shield (₹${intent.partial_cod_amount} Token)`,
+          action: `Request ₹${intent.partial_cod_amount} refundable UPI token on ${flagged.length} risky COD orders via Meta Utility template (₹0.115/msg)`,
+          netSavings: Math.round(totalExp * 0.84), executionCost: Math.max(1, Math.round(flagged.length * 0.12)), riskDropPercent: 86
+        },
+        {
+          id: 'PLAN_B', name: `UPI Prepaid Offer (₹${intent.prepaid_discount} Off)`,
+          action: `Send Meta Utility template with ₹${intent.prepaid_discount} UPI discount + Confirm/Cancel buttons (silent buyers routed to human review)`,
+          netSavings: Math.round(totalExp * 0.72), executionCost: flagged.length * 15, riskDropPercent: 74
+        },
+        {
+          id: 'PLAN_C', name: 'Profit-Arbitrage Courier Router',
+          action: `Assign mathematically optimal courier per pincode/margin (${flagged.length} orders) + arm Anti-Fake-NDR WhatsApp watchdog`,
+          netSavings: Math.round(totalExp * 0.62), executionCost: flagged.length * 38, riskDropPercent: 66
+        }
+      ];
+
+      const dt = Math.max(0.5, performance.now() - t0).toFixed(1);
+      finishPipeline(intent.intent_summary, flagged.length, `${dt}ms`, 'Local 14-Signal Bayesian');
+      renderOrders();
+      renderPlans();
+    }
+
+    function finishPipeline(summary, count, latencyText, modelLabel) {
+      document.getElementById('st1Val').textContent = summary;
+      document.getElementById('st2Val').textContent = `${count} risky orders caught`;
+      document.getElementById('st3Val').textContent = 'Partial COD + Arbitrage';
+      document.getElementById('st4Val').textContent = 'Meta Utility + Fake-NDR';
+      document.getElementById('kpiLatency').textContent = latencyText;
+      document.getElementById('kpiModelMeta').textContent = modelLabel;
+      ['st1','st2','st3','st4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active'); el.classList.add('done');
+      });
+    }
+
+    async function executePlan(planId) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (!plan || state.flaggedIds.length === 0) {
+        showToast('No pending high-risk orders to execute right now.');
+        return;
+      }
+      const nextStatus = planId === 'PLAN_C' ? 'DISPATCHED' : planId === 'PLAN_A' ? 'PARTIAL_COD_SENT' : 'VERIFYING';
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/execute-plan`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({
+              brandSlug: normalizeSlug(state.brand),
+              brandName: state.brand,
+              planId,
+              flaggedIds: state.flaggedIds,
+              discount: state.lastDiscount,
+              partialCod: state.lastPartialCod,
+              projectedSavings: plan.netSavings
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            showToast(`Live Execute failed: ${errData.error || res.status}`);
+            return;
+          }
+        } catch (e) {
+          showToast(`Live network error: ${e.message}`);
+          return;
+        }
+      }
+
+      state.orders = state.orders.map(o => state.flaggedIds.includes(o.uid || o.id) ? { ...o, status: nextStatus } : o);
+      state.preDispatchSaved += plan.netSavings;
+      state.healingEvents.unshift({
+        order_id: `${state.flaggedIds.length} Orders`,
+        category: 'PRE_DISPATCH',
+        trigger_reason: `PLAN_EXECUTED (${planId})`,
+        auto_action: plan.action,
+        saved_amount: plan.netSavings
+      });
+      renderOrders();
+      renderHealingFeed();
+      showToast(`Executed ${plan.name} — ${formatINR(plan.netSavings)} protected`);
+
+      if (state.mode === 'sim') {
+        setTimeout(simulateNdrException, 1800);
+      }
+    }
+
+    async function simulateNdrException() {
+      const target = state.orders.find(o => o.payment_mode === 'COD' && o.status !== 'HOLD') || state.orders[0];
+      if (!target) return;
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/self-heal-webhook`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({ brandSlug: normalizeSlug(state.brand), uid: target.uid, orderId: target.id, eventType: 'COURIER_NDR_DELAY' })
+          });
+          if (!res.ok) { showToast(`Self-heal error ${res.status}`); return; }
+        } catch (e) { showToast(e.message); return; }
+      }
+
+      target.status = 'DISPATCHED';
+      state.postDispatchSaved += 240;
+      state.healingEvents.unshift({
+        order_id: target.id,
+        category: 'POST_DISPATCH_NDR',
+        trigger_reason: 'COURIER_NDR_DELAY',
+        auto_action: 'NDR recovered: shifted to BlueDart Express & slot re-confirmed on WhatsApp',
+        saved_amount: 240
+      });
+      document.getElementById('st4Val').textContent = `Healed NDR ${target.id}`;
+      renderOrders();
+      renderHealingFeed();
+      showToast(`Post-Dispatch NDR Healed (${target.id}): +₹240 saved`);
+    }
+
+    function usePreset(text) {
+      document.getElementById('cmdInput').value = text;
+      runCommandEngine();
+    }
+
+    function triggerVoiceCommand() {
+      const btn = document.getElementById('voiceBtn');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { simulateVoiceTyping(); return; }
+      try {
+        const recog = new SpeechRecognition();
+        recog.lang = 'en-IN';
+        btn.textContent = '🔴 Listening...';
+        recog.onresult = (e) => {
+          document.getElementById('cmdInput').value = e.results[0][0].transcript;
+          btn.textContent = '🎙️ Hinglish Voice';
+          runCommandEngine();
+        };
+        recog.onerror = () => { btn.textContent = '🎙️ Hinglish Voice'; simulateVoiceTyping(); };
+        recog.start();
+      } catch { btn.textContent = '🎙️ Hinglish Voice'; simulateVoiceTyping(); }
+    }
+
+    function simulateVoiceTyping() {
+      const sample = 'Jaipur aur Delhi ke gibberish COD par ₹199 partial token lagao';
+      const input = document.getElementById('cmdInput');
+      input.value = '';
+      let i = 0;
+      const timer = setInterval(() => {
+        input.value += sample[i++];
+        if (i >= sample.length) { clearInterval(timer); runCommandEngine(); }
+      }, 22);
+    }
+
+    function openMathDrawer(orderUid) {
+      const o = state.orders.find(x => (x.uid || x.id) === orderUid);
+      if (!o) return;
+      state.selectedOrderUid = orderUid;
+      document.getElementById('drOrderId').textContent = o.id;
+      document.getElementById('drCustomer').textContent = `${o.customer_name} • ${o.phone || 'N/A'} • ${o.city} (${o.pincode})`;
+      document.getElementById('drAddress').textContent =
+        `Address: ${o.address_line || 'Not Provided'} | Ad: ${o.utm_content || 'organic'} | SKU: ${o.sku || 'N/A'} | IP: ${o.browser_ip || 'N/A'}`;
+      const rows = (o.breakdown || [{ signal: 'Calculated Score', pts: o.risk_score }])
+        .map(b => `<div class="formula-row"><span>${escapeHtml(b.signal)}</span><span class="mono" style="color:${b.pts > 0 ? 'var(--rose)' : 'var(--emerald)'};">${b.pts > 0 ? '+' : ''}${Number(b.pts)} pts</span></div>`).join('');
+      document.getElementById('drFormula').innerHTML = `
+        ${rows}
+        <div class="formula-row"><span>Final 14-Signal Risk Score</span><span class="mono">${o.risk_score}/100</span></div>
+        <div class="formula-row"><span>Est. RTO Loss = (${o.risk_score}%) × (₹185 + 8% AOV)</span><span class="mono" style="color:var(--rose);">${formatINR(o.expected_rto_loss)}</span></div>
+      `;
+
+      const opts = o.courierOptions || selectOptimalCourierLocal(o, o.risk_score, state.fakeNdrZonePenalties).options;
+      document.getElementById('drArbitrage').innerHTML =
+        `<div style="font-weight:800; color:var(--cobalt); margin-bottom:6px;">✈️ Profit-Maximizing Courier Arbitrage</div>` +
+        opts.map(c => `<div class="formula-row"><span>${escapeHtml(c.name)} (${c.pDel}% Deliv • ₹${c.forwardCost})</span><span class="mono" style="color:${c.name === o.courier_partner ? 'var(--emerald)' : 'var(--muted)'};">${c.name === o.courier_partner ? '★ ' : ''}${formatINR(c.expectedProfit)}</span></div>`).join('');
+
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('mathDrawer').classList.add('open');
+    }
+
+    async function overrideOrder(newStatus) {
+      const o = state.orders.find(x => (x.uid || x.id) === state.selectedOrderUid);
+      if (!o) return;
+
+      if (state.mode === 'live') {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/override-order`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {})
+            },
+            body: JSON.stringify({ brandSlug: normalizeSlug(state.brand), uid: o.uid, orderId: o.id, status: newStatus })
+          });
+          if (!res.ok) { showToast(`Live override failed (${res.status})`); return; }
+        } catch (e) { showToast(`Live override error: ${e.message}`); return; }
+      }
+
+      o.status = newStatus;
+
+      // Self-learning Bayesian feedback locally in Simulation Mode!
+      if (newStatus === 'RTO_RETURNED' || newStatus === 'DELIVERED') {
+        const isRto = newStatus === 'RTO_RETURNED';
+        const pinVal = String(o.pincode || '000').slice(0, 3);
+        const targets = [
+          { type: 'pincode', val: pinVal },
+          { type: 'sku', val: String(o.sku || 'general-sku').toLowerCase() },
+          { type: 'ad_content', val: String(o.utm_content || 'none').toLowerCase() }
+        ].filter(t => t.val && t.val !== 'none');
+
+        for (const t of targets) {
+          let p = state.bayesianPriors.find(x => x.entity_type === t.type && x.entity_value === t.val);
+          if (!p) {
+            p = { entity_type: t.type, entity_value: t.val, total_orders: 0, rto_orders: 0, delivered_orders: 0, smoothed_rto_prob: 0.25 };
+            state.bayesianPriors.push(p);
+          }
+          p.total_orders += 1;
+          if (isRto) p.rto_orders += 1; else p.delivered_orders += 1;
+          p.smoothed_rto_prob = computeBayesProb(p.rto_orders, p.total_orders);
+        }
+        state.orders = state.orders.map(ord => score14Signals(ord));
+      }
+
+      state.liveIntelligence = null;
+      renderOrders();
+      showToast(newStatus === 'RTO_RETURNED'
+        ? `${o.id} marked RTO — Bayesian Pincode/SKU/Ad priors recalibrated!`
+        : newStatus === 'DELIVERED'
+        ? `${o.id} marked Delivered — Bayesian trust prior boosted!`
+        : `${o.id} persisted as ${newStatus}`);
+      closeAllOverlays();
+    }
+
+    function openModal(id) {
+      closeAllOverlays();
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById(id).classList.add('open');
+      if (id === 'pitchModal') updatePitchCopy();
+      if (id === 'roiModal') calcModalRoi();
+      if (id === 'apiModal') {
+        document.getElementById('cfgApiBase').value = state.apiBase;
+        document.getElementById('cfgApiSecret').value = state.apiSecret;
+      }
+    }
+
+    function closeAllOverlays() {
+      document.getElementById('overlay').classList.remove('open');
+      document.getElementById('mathDrawer').classList.remove('open');
+      document.getElementById('profileDrawer').classList.remove('open');
+      ['pitchModal', 'roiModal', 'apiModal', 'authModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+    }
+
+    function updatePitchCopy() {
+      const b = document.getElementById('pmBrand').value || 'YourBrand';
+      const aov = document.getElementById('pmAov').value || '1999';
+      const sec = document.getElementById('pmSector').value;
+      const base = window.location.origin !== 'null' ? (window.location.origin + window.location.pathname) : 'https://your-site.netlify.app/app';
+      const link = `${base}?brand=${encodeURIComponent(b)}&aov=${aov}&sector=${sec}`;
+      document.getElementById('pmCopy').value =
+        `Hi ${b} team, saw your active Meta ads. Built a 60-sec MarginGuard v4.0 demo for ${b} — catches Toxic Meta Ads (Fake ROAS), Burner-Phone COD Attacks & Fake Courier NDRs with 0% checkout commission: ${link}`;
+    }
+    ['pmBrand', 'pmAov', 'pmSector'].forEach(id => document.getElementById(id).addEventListener('input', updatePitchCopy));
+
+    function applyPitchBrand() {
+      state.brand = document.getElementById('pmBrand').value || 'UrbanThread';
+      state.aov = Number(document.getElementById('pmAov').value) || 2199;
+      state.sector = document.getElementById('pmSector').value;
+      state.hasNotifiedEmptyLive = false;
+      document.getElementById('brandHeading').textContent = state.brand;
+      generateSeedOrders();
+      runCommandEngine();
+      renderHealingFeed();
+      closeAllOverlays();
+      showToast(`Rebranded War-Room v4.0 for ${state.brand}`);
+    }
+
+    function copyPitchMessage() {
+      updatePitchCopy();
+      const box = document.getElementById('pmCopy');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(box.value).then(
+          () => showToast('WhatsApp pitch & live link copied!'),
+          () => { box.select(); document.execCommand('copy'); showToast('Copied!'); }
+        );
+      } else { box.select(); document.execCommand('copy'); showToast('Copied!'); }
+    }
+
+    function calcModalRoi() {
+      const d = Number(document.getElementById('rmOrd').value);
+      const c = Number(document.getElementById('rmCod').value);
+      const r = Number(document.getElementById('rmRto').value);
+      document.getElementById('rmOrdLbl').textContent = d;
+      document.getElementById('rmCodLbl').textContent = c + '%';
+      document.getElementById('rmRtoLbl').textContent = r + '%';
+      const monthlyGmv = d * 30 * state.aov;
+      const gokwikFee = 3000 + monthlyGmv * 0.035;
+      const monthlyLoss = d * 30 * (c/100) * (r/100) * (185 + state.aov * 0.08);
+      const recovery = monthlyLoss * 0.35;
+      const payback = Math.max(4, Math.round((55000 / Math.max(1, recovery)) * 30));
+      document.getElementById('rmOutput').innerHTML = `
+        <div class="formula-row"><span>Monthly Direct RTO Burn</span><span class="mono" style="color:var(--rose);">${formatINR(monthlyLoss)}</span></div>
+        <div class="formula-row"><span>3.5% Checkout App Fee Saved/mo</span><span class="mono" style="color:var(--cobalt);">${formatINR(gokwikFee)}</span></div>
+        <div class="formula-row"><span>Conservative RTO Recovery (35%)</span><span class="mono" style="color:var(--emerald);">${formatINR(recovery)}/mo</span></div>
+        <div class="formula-row"><span>₹55,000 Core Setup Payback</span><span class="mono">${payback} days</span></div>
+      `;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.hasNotifiedEmptyLive = false;
+      localStorage.setItem('mg_mode', mode);
+      document.getElementById('btnModeSim').classList.toggle('active', mode === 'sim');
+      document.getElementById('btnModeLive').classList.toggle('active', mode === 'live');
+      document.getElementById('syncStatusText').textContent =
+        mode === 'live' ? 'Live API Mode • Syncing v4.0 Intelligence every 15s' : 'Simulation Mode • 14-Signal Bayesian & Attack Graph';
+      if (mode === 'live') syncLiveOrdersFromBackend();
+    }
+
+    function saveApiConfig() {
+      state.apiBase = document.getElementById('cfgApiBase').value.trim();
+      state.apiSecret = document.getElementById('cfgApiSecret').value.trim();
+      localStorage.setItem('mg_api_base', state.apiBase);
+      localStorage.setItem('mg_api_secret', state.apiSecret);
+      setMode('live');
+      closeAllOverlays();
+      showToast('API Config saved — Live Mode enabled');
+    }
+
+    async function syncLiveOrdersFromBackend() {
+      if (state.mode !== 'live') return;
+      const brandSlug = normalizeSlug(state.brand);
+      const base = state.apiBase.replace(/\/$/, '');
+      try {
+        const res = await fetch(`${base}/.netlify/functions/get-orders?brand=${encodeURIComponent(brandSlug)}`, {
+          headers: state.apiSecret ? { 'x-mg-secret': state.apiSecret } : {}
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.orders) && data.orders.length > 0) {
+          state.orders = data.orders.map(o => score14Signals(o, null, true));
+          if (Array.isArray(data.healingEvents)) state.healingEvents = data.healingEvents;
+          if (data.intelligence) {
+            state.liveIntelligence = data.intelligence;
+            if (Array.isArray(data.intelligence.bayesianPriors)) state.bayesianPriors = data.intelligence.bayesianPriors;
+          }
+          if (data.kpis) {
+            state.preDispatchSaved = data.kpis.preDispatchSaved || 0;
+            state.postDispatchSaved = data.kpis.postDispatchSaved || 0;
+          }
+          renderOrders();
+          renderHealingFeed();
+        } else if (!state.hasNotifiedEmptyLive) {
+          state.hasNotifiedEmptyLive = true;
+          showToast(`Live API connected (${brandSlug}) — no live orders yet`);
+        }
+      } catch (e) { console.warn('Live poll fallback:', e.message); }
+    }
+
+    document.getElementById('brandHeading').textContent = state.brand;
+    document.getElementById('pmBrand').value = state.brand;
+    document.getElementById('pmAov').value = state.aov;
+    generateSeedOrders();
+    renderHealingFeed();
+    setMode(state.mode);
+    runCommandEngine();
+    setInterval(syncLiveOrdersFromBackend, 15000);
+
+    // ==================== AUTH, PROFILE & GUEST SYSTEM ====================
+    let currentSession = null;
+
+    function getInitials(name) {
+      const parts = String(name || 'GF').trim().split(/\s+/);
+      return ((parts[0]?.[0] || 'G') + (parts[1]?.[0] || parts[0]?.[1] || 'F')).toUpperCase();
+    }
+
+    async function sha256HexLocal(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+
+    function loadStoredSession() {
+      try {
+        const raw = localStorage.getItem('mg_session');
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function persistSession(sess) {
+      currentSession = sess;
+      if (sess) localStorage.setItem('mg_session', JSON.stringify(sess));
+      else localStorage.removeItem('mg_session');
+      renderProfileHeader();
+    }
+
+    function renderProfileHeader() {
+      const p = currentSession?.profile || { full_name: 'Guest Founder', role: 'Guest Explorer', brand_name: state.brand };
+      const initials = getInitials(p.full_name);
+      document.getElementById('hdrAvatar').textContent = initials;
+      document.getElementById('hdrName').textContent = p.full_name;
+      const badge = currentSession?.type === 'cloud' ? 'CLOUD ACCOUNT'
+        : currentSession?.type === 'local' ? 'LOCAL PROFILE'
+        : 'GUEST MODE';
+      document.getElementById('hdrSessionBadge').textContent = badge;
+    }
+
+    function openProfileDrawer() {
+      closeAllOverlays();
+      const p = currentSession?.profile || {
+        full_name: 'Guest Founder', email: '', brand_name: state.brand, role: 'Guest Explorer',
+        phone: '', default_aov: state.aov, sector: state.sector
+      };
+      document.getElementById('prAvatar').textContent = getInitials(p.full_name);
+      document.getElementById('prTitle').textContent = p.full_name;
+      document.getElementById('prSubtitle').textContent = p.email || `${p.role} • ${p.brand_name}`;
+
+      const banner = document.getElementById('prStatusBanner');
+      const switchBtn = document.getElementById('pfSignInSwitchBtn');
+      if (!currentSession || currentSession.type === 'guest') {
+        banner.className = 'guest-banner';
+        banner.innerHTML = '<strong>Guest Session Active:</strong> You can customize your workspace below, or Sign In / Create Account to save your profile across devices.';
+        switchBtn.style.display = 'inline-flex';
+      } else {
+        banner.className = 'acct-banner';
+        banner.innerHTML = `<strong>${currentSession.type === 'cloud' ? 'Cloud Account Synced' : 'Browser Profile Saved'}:</strong> ${escapeHtml(p.email)} — changes apply immediately to your War-Room.`;
+        switchBtn.style.display = 'none';
+      }
+
+      document.getElementById('pfName').value = p.full_name || '';
+      document.getElementById('pfBrand').value = p.brand_name || state.brand;
+      document.getElementById('pfRole').value = p.role || 'Founder';
+      document.getElementById('pfPhone').value = p.phone || '';
+      document.getElementById('pfAov').value = p.default_aov || state.aov;
+      document.getElementById('pfSector').value = p.sector || state.sector;
+
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('profileDrawer').classList.add('open');
+    }
+
+    async function saveUserProfile() {
+      const updated = {
+        ...(currentSession?.profile || {}),
+        full_name: document.getElementById('pfName').value.trim() || 'Guest Founder',
+        brand_name: document.getElementById('pfBrand').value.trim() || 'UrbanThread',
+        brand_slug: normalizeSlug(document.getElementById('pfBrand').value.trim() || 'UrbanThread'),
+        role: document.getElementById('pfRole').value,
+        phone: document.getElementById('pfPhone').value.trim(),
+        default_aov: Math.max(299, Number(document.getElementById('pfAov').value) || 2199),
+        sector: document.getElementById('pfSector').value
+      };
+
+      // Sync to Cloud Auth API if logged into a cloud account
+      if (currentSession?.type === 'cloud' && currentSession?.token) {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          const res = await fetch(`${base}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${currentSession.token}`
+            },
+            body: JSON.stringify({ action: 'update_profile', ...updated })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.profile) Object.assign(updated, data.profile);
+          }
+        } catch (e) { console.warn('Cloud profile sync fallback:', e.message); }
+      } else if (currentSession?.type === 'local' && updated.email) {
+        try {
+          const accts = JSON.parse(localStorage.getItem('mg_local_accounts') || '{}');
+          if (accts[updated.email]) {
+            accts[updated.email].profile = updated;
+            localStorage.setItem('mg_local_accounts', JSON.stringify(accts));
+          }
+        } catch {}
+      }
+
+      persistSession({ ...(currentSession || { type: 'guest', token: null }), profile: updated });
+
+      // Apply updated brand & AOV immediately to War-Room
+      state.brand = updated.brand_name;
+      state.aov = updated.default_aov;
+      state.sector = updated.sector;
+      document.getElementById('brandHeading').textContent = state.brand;
+      document.getElementById('pmBrand').value = state.brand;
+      document.getElementById('pmAov').value = state.aov;
+      if (state.mode === 'sim') {
+        generateSeedOrders();
+        runCommandEngine();
+        renderHealingFeed();
+      } else {
+        syncLiveOrdersFromBackend();
+      }
+      closeAllOverlays();
+      showToast(`Profile saved for ${updated.full_name} (${updated.brand_name})`);
+    }
+
+    function switchAuthModalTab(tab) {
+      document.getElementById('mAuthErr').style.display = 'none';
+      document.getElementById('mTabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('mTabSignup').classList.toggle('active', tab === 'signup');
+      document.getElementById('mLoginFields').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('mSignupFields').style.display = tab === 'signup' ? 'block' : 'none';
+    }
+
+    function showModalAuthErr(msg) {
+      const el = document.getElementById('mAuthErr');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    async function modalLoginSubmit() {
+      const email = document.getElementById('mLiEmail').value.trim().toLowerCase();
+      const password = document.getElementById('mLiPass').value;
+      if (!email || !password) { showModalAuthErr('Please enter email and password.'); return; }
+
+      const isFile = window.location.protocol === 'file:';
+      const base = state.apiBase.replace(/\/$/, '');
+      if (!isFile || base) {
+        try {
+          const res = await fetch(`${base}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', email, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            applyAuthenticatedSession({ type: 'cloud', token: data.token, profile: data.profile });
+            return;
+          }
+          if (res.status === 401) {
+            const accts = JSON.parse(localStorage.getItem('mg_local_accounts') || '{}');
+            const hash = await sha256HexLocal(email + ':' + password);
+            if (accts[email] && accts[email].passHash === hash) {
+              applyAuthenticatedSession({ type: 'local', token: null, profile: accts[email].profile });
+              return;
+            }
+            showModalAuthErr(data.error || 'Invalid email or password.');
+            return;
+          }
+        } catch {}
+      }
+
+      const accts = JSON.parse(localStorage.getItem('mg_local_accounts') || '{}');
+      const hash = await sha256HexLocal(email + ':' + password);
+      if (accts[email] && accts[email].passHash === hash) {
+        applyAuthenticatedSession({ type: 'local', token: null, profile: accts[email].profile });
+        return;
+      }
+      showModalAuthErr('Account not found. Create an account or click Continue as Guest.');
+    }
+
+    async function modalSignupSubmit() {
+      const full_name = document.getElementById('mSuName').value.trim();
+      const brand_name = document.getElementById('mSuBrand').value.trim() || state.brand;
+      const email = document.getElementById('mSuEmail').value.trim().toLowerCase();
+      const password = document.getElementById('mSuPass').value;
+      if (full_name.length < 2) { showModalAuthErr('Enter your full name.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showModalAuthErr('Enter a valid email.'); return; }
+      if (password.length < 6) { showModalAuthErr('Password must be at least 6 characters.'); return; }
+
+      const isFile = window.location.protocol === 'file:';
+      const base = state.apiBase.replace(/\/$/, '');
+      if (!isFile || base) {
+        try {
+          const res = await fetch(`${base}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'signup', full_name, brand_name, email, password, default_aov: state.aov, sector: state.sector })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            applyAuthenticatedSession({ type: 'cloud', token: data.token, profile: data.profile });
+            return;
+          }
+          if (res.status === 400 || res.status === 409) {
+            showModalAuthErr(data.error || 'Could not create account.');
+            return;
+          }
+        } catch {}
+      }
+
+      const accts = JSON.parse(localStorage.getItem('mg_local_accounts') || '{}');
+      if (accts[email]) { showModalAuthErr('Email already exists. Please Sign In.'); return; }
+      const passHash = await sha256HexLocal(email + ':' + password);
+      const profile = {
+        id: 'local_' + Date.now(), email, full_name, brand_name,
+        brand_slug: normalizeSlug(brand_name), role: 'Founder', phone: '',
+        default_aov: state.aov, sector: state.sector
+      };
+      accts[email] = { passHash, profile };
+      localStorage.setItem('mg_local_accounts', JSON.stringify(accts));
+      applyAuthenticatedSession({ type: 'local', token: null, profile });
+    }
+
+    function applyAuthenticatedSession(sess) {
+      persistSession(sess);
+      if (!params.get('brand') && sess.profile?.brand_name) {
+        state.brand = sess.profile.brand_name;
+        state.aov = Number(sess.profile.default_aov) || state.aov;
+        state.sector = sess.profile.sector || state.sector;
+        document.getElementById('brandHeading').textContent = state.brand;
+        document.getElementById('pmBrand').value = state.brand;
+        document.getElementById('pmAov').value = state.aov;
+        generateSeedOrders();
+        runCommandEngine();
+        renderHealingFeed();
+      }
+      closeAllOverlays();
+      showToast(`Welcome, ${sess.profile.full_name}!`);
+    }
+
+    function continueAsGuestInApp() {
+      const guestSess = {
+        type: 'guest',
+        token: null,
+        profile: {
+          id: 'guest_' + Date.now(),
+          email: '',
+          full_name: 'Guest Founder',
+          brand_name: state.brand,
+          brand_slug: normalizeSlug(state.brand),
+          role: 'Guest Explorer',
+          phone: '',
+          default_aov: state.aov,
+          sector: state.sector
+        }
+      };
+      persistSession(guestSess);
+      closeAllOverlays();
+      showToast('Continuing as Guest Founder');
+    }
+
+    async function logoutSession() {
+      if (currentSession?.type === 'cloud' && currentSession?.token) {
+        try {
+          const base = state.apiBase.replace(/\/$/, '');
+          await fetch(`${base}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentSession.token}` },
+            body: JSON.stringify({ action: 'logout' })
+          });
+        } catch {}
+      }
+      persistSession(null);
+      closeAllOverlays();
+      showToast('Logged out cleanly');
+      openModal('authModal');
+    }
+
+    // Boot Auth & Session Hydration
+    (function initAuthOnBoot() {
+      const stored = loadStoredSession();
+      if (stored && stored.profile) {
+        currentSession = stored;
+        if (!params.get('brand') && stored.profile.brand_name) {
+          state.brand = stored.profile.brand_name;
+          state.aov = Number(stored.profile.default_aov) || state.aov;
+          state.sector = stored.profile.sector || state.sector;
+          document.getElementById('brandHeading').textContent = state.brand;
+          document.getElementById('pmBrand').value = state.brand;
+          document.getElementById('pmAov').value = state.aov;
+          generateSeedOrders();
+          runCommandEngine();
+        }
+        renderProfileHeader();
+      } else if (params.get('brand')) {
+        // Trojan Horse pitch link (?brand=ClientName) -> auto-enter smoothly as Guest with zero friction
+        continueAsGuestInApp();
+      } else {
+        // Direct visit to /app with no session -> show clean Sign In / Create Account / Continue as Guest modal
+        renderProfileHeader();
+        openModal('authModal');
+      }
+    })();
+  </script>
+</body>
+</html>

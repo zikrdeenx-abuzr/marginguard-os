@@ -1,0 +1,36 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Daily 8:00 AM IST (02:30 UTC) Silent Leak Hunter
+[functions."midnight-leak-hunter"]
+  schedule = "30 2 * * *"
+
+# Clean SaaS URLs
+[[redirects]]
+  from = "/"
+  to = "/landing.html"
+  status = 200
+
+[[redirects]]
+  from = "/app"
+  to = "/war-room.html"
+  status = 200
+
+[[redirects]]
+  from = "/test"
+  to = "/diagnostics.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/auth.html"
+  status = 200
+
+# Security Headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarginGuard OS — Autonomous RTO & Operations Balancer for Indian D2C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #FBFBF9;
+      --border: #E7E5E4;
+      --border-strong: #D6D3D1;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --emerald: #0F766E;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --cobalt: #2563EB;
+      --cobalt-soft: #EFF6FF;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --rose: #BE123C;
+      --rose-soft: #FFF1F2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247, 246, 242, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--emerald), var(--cobalt));
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.85rem;
+    }
+    nav { display: flex; align-items: center; gap: 26px; }
+    nav a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 600; transition: color .15s; }
+    nav a:hover { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; text-decoration: none; transition: all .16s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--emerald); color: #fff; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22); }
+    .btn-primary:hover { background: #115E59; transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--ink); }
+    .btn-cobalt { background: var(--cobalt); color: #fff; }
+    .btn-cobalt:hover { background: #1D4ED8; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 64px 0 48px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: var(--emerald); margin-bottom: 18px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 4px var(--emerald-soft); }
+    h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 18px; }
+    .hero p.lead { font-size: 1.06rem; color: var(--muted); max-width: 540px; margin-bottom: 26px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .trust-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .trust-item strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .trust-item span { font-size: 0.8rem; color: var(--subtle); }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+
+    /* Mini War-Room Simulator */
+    .sim-card { padding: 22px; }
+    .sim-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .sim-badge { font-size: 0.75rem; font-weight: 700; color: var(--cobalt); background: var(--cobalt-soft); padding: 4px 10px; border-radius: 999px; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"], input[type="tel"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+      border-radius: 9px; font-family: inherit; font-size: 0.9rem; background: var(--surface-soft); color: var(--ink);
+    }
+    input:focus { outline: none; border-color: var(--cobalt); background: #fff; }
+    .cmd-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .chip {
+      padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .chip:hover, .chip.active { background: var(--cobalt-soft); border-color: #BFDBFE; color: var(--cobalt); }
+    .pipe-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .pipe-box {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft);
+      font-size: 0.76rem; transition: all .2s;
+    }
+    .pipe-box.done { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .pipe-box strong { display: block; color: var(--ink); margin-bottom: 2px; }
+    .sim-result {
+      padding: 14px; border-radius: 11px; border: 1px solid var(--emerald-border); background: var(--emerald-soft);
+      margin-bottom: 14px;
+    }
+    .sim-result-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sim-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-head { max-width: 660px; margin-bottom: 34px; }
+    .sec-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--emerald); margin-bottom: 8px; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.025em; font-weight: 800; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* Feature Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feat-card { padding: 24px; }
+    .feat-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--emerald-soft); color: var(--emerald);
+      display: grid; place-items: center; font-weight: 800; margin-bottom: 14px; border: 1px solid var(--emerald-border);
+    }
+    .feat-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .feat-card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* ROI Calculator */
+    .roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 28px; }
+    .slider-group { margin-bottom: 18px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+    .roi-output {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .metric-box span { font-size: 0.78rem; color: var(--subtle); display: block; margin-bottom: 4px; }
+    .metric-box strong { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .text-rose { color: var(--rose); }
+    .text-emerald { color: var(--emerald); }
+    .text-cobalt { color: var(--cobalt); }
+
+    /* Pricing */
+    .price-card { padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
+    .price-card.featured { border: 2px solid var(--emerald); position: relative; }
+    .popular-tag {
+      position: absolute; top: -12px; right: 18px;
+      background: var(--emerald); color: #fff; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .price-amt { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 12px 0 4px; }
+    .price-sub { font-size: 0.84rem; color: var(--subtle); margin-bottom: 18px; }
+    .price-list { list-style: none; margin-bottom: 22px; }
+    .price-list li { font-size: 0.88rem; color: var(--muted); padding: 7px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+    .price-list li:last-child { border-bottom: none; }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 12px; max-width: 820px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .faq-q {
+      width: 100%; text-align: left; padding: 18px 20px; background: none; border: none;
+      font-family: inherit; font-size: 0.96rem; font-weight: 700; color: var(--ink);
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .faq-a { display: none; padding: 0 20px 18px; font-size: 0.9rem; color: var(--muted); }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);
+      display: none; place-items: center; z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: 100%; max-width: 460px; padding: 26px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
+
+    footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--subtle); font-size: 0.85rem; }
+    .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 920px) {
+      .hero-grid, .grid-3, .roi-grid { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">M</span>
+        <span>MarginGuard OS</span>
+      </a>
+      <nav>
+        <a href="#architecture">Architecture</a>
+        <a href="#calculator">ROI Calculator</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" id="navAuthBtn" href="./login">Login / Guest</a>
+        <button class="btn btn-secondary btn-sm" id="navLogoutBtn" style="display:none; color:var(--rose); border-color:#FECDD3; background:var(--rose-soft);" onclick="logoutFromLanding()">Logout</button>
+        <a class="btn btn-secondary btn-sm" id="navDemoBtn" href="./app?brand=UrbanThread">Open War-Room</a>
+        <button class="btn btn-primary btn-sm" onclick="openBookingModal('7-Day Proof Pilot')">Book ₹15k Pilot</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill"><span class="dot"></span> Neuro-Symbolic Operations Layer for Indian D2C</div>
+          <h1>Stop Losing ₹1.5L–₹4L/Month to Fake COD &amp; Courier RTO.</h1>
+          <p class="lead">Zero 3.5% checkout tax. Zero clunky checkout popups shoppers hate. MarginGuard OS sits cleanly above Shopify &amp; WhatsApp—running a <strong>14-Signal Self-Learning Bayesian Engine</strong>, Toxic Meta Ad Fake-ROAS Killer, Burner-Phone Attack Graph, ₹199 Partial COD Token shields, and Meta-compliant ₹0.115/msg WhatsApp confirmation.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary" onclick="openBookingModal('7-Day Proof Pilot')">Start 7-Day Zero-Risk Pilot</button>
+            <a class="btn btn-secondary" id="heroDemoBtn" href="./app?brand=UrbanThread">Launch Interactive War-Room →</a>
+          </div>
+          <div class="trust-strip">
+            <div class="trust-item"><strong class="mono text-emerald">0%</strong><span>LLM Math Hallucination</span></div>
+            <div class="trust-item"><strong class="mono text-cobalt">&lt; 2.0s</strong><span>3-Plan Profit Simulation</span></div>
+            <div class="trust-item"><strong class="mono">48 hrs</strong><span>Live Shopify Deployment</span></div>
+          </div>
+        </div>
+
+        <!-- Live Mini War-Room Simulator -->
+        <div class="card sim-card">
+          <div class="sim-head">
+            <div>
+              <strong style="font-size:0.95rem;">Live Mini War-Room Simulator</strong>
+              <div style="font-size:0.78rem; color:var(--subtle);">Test deterministic math with your own brand name</div>
+            </div>
+            <span class="sim-badge mono" id="simLatency">1.4ms solver</span>
+          </div>
+
+          <div class="input-row">
+            <input type="text" id="simBrandInput" placeholder="Enter your D2C Brand Name (e.g. Snitch, Minimalist)" value="UrbanThread" />
+          </div>
+
+          <div class="cmd-chips">
+            <button class="chip active" onclick="runMiniSim(0, this)">"38 risky COD orders aaye hain, margin bachao"</button>
+            <button class="chip" onclick="runMiniSim(1, this)">"North zone courier slow hai, BlueDart shift karo"</button>
+            <button class="chip" onclick="runMiniSim(2, this)">"High-value COD par ₹50 UPI offer bhejo"</button>
+          </div>
+
+          <div class="pipe-steps">
+            <div class="pipe-box done" id="pipe1"><strong>1. Intent</strong><span id="pipe1Txt">COD Risk Guard</span></div>
+            <div class="pipe-box done" id="pipe2"><strong>2. Pure Math</strong><span id="pipe2Txt">38 flagged</span></div>
+            <div class="pipe-box done" id="pipe3"><strong>3. Self-Heal</strong><span id="pipe3Txt">WhatsApp Ready</span></div>
+          </div>
+
+          <div class="sim-result">
+            <div class="sim-result-top">
+              <strong style="font-size:0.88rem;" id="simPlanTitle">Plan A: Max Margin Guard (Recommended)</strong>
+              <span class="mono text-emerald" style="font-weight:700;" id="simSavings">+₹46,800 Protected</span>
+            </div>
+            <p style="font-size:0.83rem; color:var(--muted);" id="simPlanDesc">Hold 38 high-risk COD orders, trigger ₹50 WhatsApp UPI conversion buttons, and auto-block unverified pickups before shipping.</p>
+          </div>
+
+          <div class="sim-foot">
+            <button class="btn btn-cobalt btn-sm" id="simExecBtn" onclick="simulateMiniExec()">Simulate 1-Tap Execute</button>
+            <a class="btn btn-secondary btn-sm" id="launchFullBtn" href="./app?brand=UrbanThread">Open Full Branded War-Room ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Why Founders Switch</div>
+          <h2>Built Like a Financial Trading Desk, Not a Basic Chatbot.</h2>
+          <p>We keep your existing checkout and shipping aggregators untouched—and add an autonomous command brain above them.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card feat-card">
+            <div class="feat-icon mono">01</div>
+            <h3>14-Signal Bayesian &amp; Attack Graph</h3>
+            <p>Auto-calibrates RTO probabilities per pincode/SKU, traps coordinated competitor burner-phone attacks via IP + Jaccard address matching, and catches gibberish/fake numbers with 0% AI guesswork.</p>
+          </div>
+          <div class="card feat-card">
+            <div class="feat-icon mono">02</div>
+            <h3>Meta-Compliant Utility &amp; Partial COD</h3>
+            <p>Uses approved Meta Utility Templates (₹0.115/msg) to collect ₹199 Partial COD shipping tokens or UPI conversion—and routes silent buyers to human review so genuine orders never get wrongly cancelled.</p>
+          </div>
+          <div class="card feat-card">
+            <div class="feat-icon mono">03</div>
+            <h3>Toxic Meta Ad Killer &amp; Fake-NDR Proof</h3>
+            <p>Exposes Instagram/Meta ad creatives generating fake COD ROAS, catches delivery boys marking Fake NDRs without calling, and calculates your T+7 COD bank cashflow &amp; safe daily ad spend cap.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calculator">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Transparent Unit Economics</div>
+          <h2>Calculate Your Monthly RTO Leakage.</h2>
+          <p>Drag the sliders to match your current Shopify or WooCommerce numbers.</p>
+        </div>
+        <div class="card roi-grid">
+          <div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Daily Orders</span><span class="mono" id="lblOrders">80 / day</span></div>
+              <input type="range" id="slOrders" min="20" max="500" step="10" value="80" oninput="calcROI()" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Average Order Value (AOV)</span><span class="mono" id="lblAov">₹1,800</span></div>
+              <input type="range" id="slAov" min="500" max="8000" step="100" value="1800" oninput="calcROI()" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>COD Share (%)</span><span class="mono" id="lblCod">65%</span></div>
+              <input type="range" id="slCod" min="20" max="90" step="5" value="65" oninput="calcROI()" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-label"><span>Current COD RTO Rate (%)</span><span class="mono" id="lblRto">28%</span></div>
+              <input type="range" id="slRto" min="10" max="50" step="2" value="28" oninput="calcROI()" />
+            </div>
+          </div>
+
+          <div class="roi-output">
+            <div class="metric-row">
+              <div class="metric-box">
+                <span>Monthly Direct RTO Burn</span>
+                <strong class="mono text-rose" id="outMonthlyLoss">₹1,43,808</strong>
+              </div>
+              <div class="metric-box">
+                <span>Annual Margin Leakage</span>
+                <strong class="mono" id="outAnnualLoss">₹17,25,696</strong>
+              </div>
+              <div class="metric-box">
+                <span>Conservative Recovery (35%)</span>
+                <strong class="mono text-emerald" id="outMonthlySave">₹50,333 / mo</strong>
+              </div>
+              <div class="metric-box">
+                <span>₹55k Setup Payback</span>
+                <strong class="mono text-cobalt" id="outPayback">33 days</strong>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openBookingModal('ROI Custom Pilot')">Lock 7-Day Proof Pilot for My Brand →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Simple Founder-Friendly Pricing</div>
+          <h2>Prove ROI in 7 Days Before Committing Full Setup.</h2>
+          <p>Zero hidden API markups. Your Shopify, Supabase, and WhatsApp stay 100% under your ownership.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card price-card">
+            <div>
+              <h3>7-Day Proof Pilot</h3>
+              <div class="price-amt mono">₹15,000</div>
+              <div class="price-sub">One-time • 100% refundable if &lt;₹30k RTO exposure flagged</div>
+              <ul class="price-list">
+                <li>✓ Live Shopify/WooCommerce order webhook</li>
+                <li>✓ Deterministic 0–100 risk scoring engine</li>
+                <li>✓ Private branded War-Room dashboard</li>
+                <li>✓ Real-time Telegram high-risk alerts</li>
+                <li>✓ Fully adjusted into Core Plan on Day 8</li>
+              </ul>
+            </div>
+            <button class="btn btn-secondary" onclick="openBookingModal('7-Day Proof Pilot (₹15,000)')">Start 7-Day Pilot</button>
+          </div>
+
+          <div class="card price-card featured">
+            <span class="popular-tag">MOST POPULAR</span>
+            <div>
+              <h3>Core MarginGuard</h3>
+              <div class="price-amt mono">₹55,000</div>
+              <div class="price-sub">One-time setup + ₹12,000/mo maintenance retainer</div>
+              <ul class="price-list">
+                <li>✓ Everything in 7-Day Proof Pilot</li>
+                <li>✓ 2-Way WhatsApp COD-to-UPI interactive buttons</li>
+                <li>✓ Custom brand pincode &amp; AOV risk rules</li>
+                <li>✓ Automated 8:00 AM Silent Leak Hunter brief</li>
+                <li>✓ 1-Tap Bulk Plan Executor + Hinglish voice deck</li>
+              </ul>
+            </div>
+            <button class="btn btn-primary" onclick="openBookingModal('Core MarginGuard (₹55,000)')">Deploy Core System</button>
+          </div>
+
+          <div class="card price-card">
+            <div>
+              <h3>Enterprise War-Room</h3>
+              <div class="price-amt mono">₹1,25,000</div>
+              <div class="price-sub">One-time setup + ₹22,000/mo priority SLA</div>
+              <ul class="price-list">
+                <li>✓ Multi-courier auto-switch (Shiprocket/BlueDart)</li>
+                <li>✓ Closed-loop NDR recovery &amp; slot re-booking</li>
+                <li>✓ Multi-brand / multi-warehouse support</li>
+                <li>✓ Dedicated Ops Slack/WhatsApp support channel</li>
+                <li>✓ Custom ERP / Tally / CRM integrations</li>
+              </ul>
+            </div>
+            <button class="btn btn-secondary" onclick="openBookingModal('Enterprise War-Room (₹1,25,000)')">Book Strategy Call</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Objections Answered</div>
+          <h2>Questions Founders Ask Before Deploying.</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">We already use Shiprocket / GoKwik. Why add MarginGuard? <span>+</span></button>
+            <div class="faq-a">We do not replace them—we sit above them. Checkout apps stop at order placement and couriers stop at tracking. MarginGuard connects orders, WhatsApp verification, and NDR recovery into a single deterministic command center that heals exceptions automatically.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Could AI accidentally cancel a genuine buyer's order? <span>+</span></button>
+            <div class="faq-a">Never. MarginGuard uses strict human-in-the-loop safety. High-risk COD orders are moved to VERIFYING and sent a polite WhatsApp confirmation button—zero orders are cancelled without customer cancellation or your 1-tap approval.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What are the ongoing API and server costs? <span>+</span></button>
+            <div class="faq-a">Because our math engine runs in lean serverless code, brands doing up to 5,000 monthly orders typically spend only ₹1,500–₹2,500/month directly on their own Supabase/WhatsApp/AI accounts—with zero hidden markup.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div><strong>MarginGuard OS</strong> — Autonomous Operations &amp; RTO Margin Balancer</div>
+      <div class="mono" style="font-size:0.78rem;">0% Hallucination Math • Built for Indian D2C</div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Pilot Booking Modal -->
+  <div class="modal-backdrop" id="bookingModal" onclick="if(event.target===this) closeBookingModal()">
+    <div class="card modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:1.15rem;">Book Your Brand Pilot</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeBookingModal()">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:16px;">Enter your store details to launch a pre-filled WhatsApp setup thread directly with our engineering desk.</p>
+      <div class="form-group">
+        <label>Selected Plan</label>
+        <input type="text" id="bkPlan" readonly />
+      </div>
+      <div class="form-group">
+        <label>Brand / Store Name</label>
+        <input type="text" id="bkBrand" placeholder="e.g. UrbanThread India" />
+      </div>
+      <div class="form-group">
+        <label>Monthly Orders (Approx.)</label>
+        <input type="number" id="bkOrders" placeholder="e.g. 2500" value="2400" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitWhatsAppBooking()">Continue on WhatsApp →</button>
+    </div>
+  </div>
+
+  <script>
+    // Update with your WhatsApp business number (country code 91 + 10 digits)
+    const STUDIO_CONFIG = {
+      whatsappNumber: '919997326901',
+      studioName: 'MarginGuard Systems'
+    };
+
+    const isFileProtocol = window.location.protocol === 'file:';
+    const appPath = isFileProtocol ? './war-room.html' : './app';
+
+    const SIM_SCENARIOS = [
+      {
+        intent: 'COD Risk Guard',
+        flagged: '38 flagged',
+        heal: 'WhatsApp Ready',
+        title: 'Plan A: Max Margin Guard (Recommended)',
+        savings: '+₹46,800 Protected',
+        desc: 'Hold 38 high-risk COD orders, trigger ₹50 WhatsApp UPI conversion buttons, and auto-block unverified pickups before shipping.'
+      },
+      {
+        intent: 'North Zone Reroute',
+        flagged: '24 delayed',
+        heal: 'BlueDart Sync',
+        title: 'Plan B: Zero Delay Express',
+        savings: '+₹34,200 Protected',
+        desc: 'Re-assign 24 North-zone shipments from Surface to BlueDart Air Express and send updated delivery ETAs automatically.'
+      },
+      {
+        intent: 'UPI Conversion Blast',
+        flagged: '44 COD > ₹1999',
+        heal: '2-Way Buttons',
+        title: 'Plan C: Balanced Autopilot',
+        savings: '+₹52,600 Protected',
+        desc: 'Dispatch interactive WhatsApp UPI discount links (₹50 OFF) to 44 high-AOV COD buyers; keep verified orders on same-day dispatch.'
+      }
+    ];
+
+    function syncDemoLinks() {
+      const brand = encodeURIComponent((document.getElementById('simBrandInput').value || 'UrbanThread').trim());
+      const aov = document.getElementById('slAov').value || '1800';
+      const url = `${appPath}?brand=${brand}&aov=${aov}`;
+      document.getElementById('navDemoBtn').href = url;
+      document.getElementById('heroDemoBtn').href = url;
+      document.getElementById('launchFullBtn').href = url;
+    }
+
+    document.getElementById('simBrandInput').addEventListener('input', syncDemoLinks);
+
+    function runMiniSim(idx, btn) {
+      const t0 = performance.now();
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const sc = SIM_SCENARIOS[idx];
+      const brand = (document.getElementById('simBrandInput').value || 'Your Brand').trim();
+      document.getElementById('pipe1Txt').textContent = sc.intent;
+      document.getElementById('pipe2Txt').textContent = sc.flagged;
+      document.getElementById('pipe3Txt').textContent = sc.heal;
+      document.getElementById('simPlanTitle').textContent = `${sc.title} — ${brand}`;
+      document.getElementById('simSavings').textContent = sc.savings;
+      document.getElementById('simPlanDesc').textContent = sc.desc;
+      document.getElementById('simExecBtn').textContent = 'Simulate 1-Tap Execute';
+      const dt = Math.max(0.4, performance.now() - t0).toFixed(1);
+      document.getElementById('simLatency').textContent = `${dt}ms solver`;
+    }
+
+    function simulateMiniExec() {
+      const btn = document.getElementById('simExecBtn');
+      btn.textContent = 'Executing & Watching NDRs...';
+      setTimeout(() => {
+        btn.textContent = '✓ Executed & Self-Healed 2 Rejects';
+      }, 650);
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function calcROI() {
+      const daily = Number(document.getElementById('slOrders').value);
+      const aov = Number(document.getElementById('slAov').value);
+      const codPct = Number(document.getElementById('slCod').value);
+      const rtoPct = Number(document.getElementById('slRto').value);
+
+      document.getElementById('lblOrders').textContent = `${daily} / day`;
+      document.getElementById('lblAov').textContent = formatINR(aov);
+      document.getElementById('lblCod').textContent = `${codPct}%`;
+      document.getElementById('lblRto').textContent = `${rtoPct}%`;
+
+      const monthlyCodOrders = daily * 30 * (codPct / 100);
+      const monthlyRtoOrders = monthlyCodOrders * (rtoPct / 100);
+      const lossPerRto = 185 + aov * 0.08;
+      const monthlyLoss = monthlyRtoOrders * lossPerRto;
+      const monthlySave = monthlyLoss * 0.35;
+      const paybackDays = Math.max(5, Math.round((55000 / Math.max(1, monthlySave)) * 30));
+
+      document.getElementById('outMonthlyLoss').textContent = formatINR(monthlyLoss);
+      document.getElementById('outAnnualLoss').textContent = formatINR(monthlyLoss * 12);
+      document.getElementById('outMonthlySave').textContent = formatINR(monthlySave) + ' / mo';
+      document.getElementById('outPayback').textContent = `${paybackDays} days`;
+      syncDemoLinks();
+    }
+
+    function openBookingModal(plan) {
+      document.getElementById('bkPlan').value = plan;
+      document.getElementById('bkBrand').value = document.getElementById('simBrandInput').value || '';
+      document.getElementById('bookingModal').classList.add('open');
+    }
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.remove('open');
+    }
+    function submitWhatsAppBooking() {
+      const plan = document.getElementById('bkPlan').value;
+      const brand = document.getElementById('bkBrand').value || 'My D2C Brand';
+      const orders = document.getElementById('bkOrders').value || '2000';
+      const msg = encodeURIComponent(
+        `Hi ${STUDIO_CONFIG.studioName}, I'd like to book the ${plan} for ${brand} (~${orders} monthly orders). Please share onboarding steps.`
+      );
+      window.open(`https://wa.me/${STUDIO_CONFIG.whatsappNumber}?text=${msg}`, '_blank');
+      closeBookingModal();
+    }
+
+
+    const loginPath = isFileProtocol ? './auth.html' : './login';
+
+    function renderLandingAuth() {
+      const authBtn = document.getElementById('navAuthBtn');
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      try {
+        const sess = JSON.parse(localStorage.getItem('mg_session') || 'null');
+        if (sess && sess.profile) {
+          const tag = sess.type === 'guest' ? 'Guest' : sess.profile.full_name.split(' ')[0];
+          authBtn.textContent = `👤 ${tag}`;
+          authBtn.href = appPath;
+          logoutBtn.style.display = 'inline-flex';
+          return;
+        }
+      } catch {}
+      authBtn.textContent = 'Login / Guest';
+      authBtn.href = loginPath;
+      logoutBtn.style.display = 'none';
+    }
+
+    function logoutFromLanding() {
+      localStorage.removeItem('mg_session');
+      renderLandingAuth();
+    }
+
+    renderLandingAuth();
+    calcROI();
+    syncDemoLinks();
+  </script>
+</body>
+</html>

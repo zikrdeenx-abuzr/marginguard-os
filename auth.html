@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — MarginGuard OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F6F2; --surface: #FFFFFF; --surface-soft: #FBFBF9;
+      --border: #E7E5E4; --border-strong: #D6D3D1;
+      --ink: #0F172A; --muted: #475569; --subtle: #64748B;
+      --emerald: #0F766E; --emerald-soft: #ECFDF5; --emerald-border: #A7F3D0;
+      --cobalt: #2563EB; --cobalt-soft: #EFF6FF; --cobalt-border: #BFDBFE;
+      --rose: #BE123C; --rose-soft: #FFF1F2; --rose-border: #FECDD3;
+      --radius: 16px; --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh;
+      display: grid; place-items: center; padding: 24px 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .layout {
+      width: 100%; max-width: 960px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: center;
+    }
+    .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.05rem; margin-bottom: 22px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--emerald), var(--cobalt));
+      color: #fff; font-weight: 800; display: grid; place-items: center;
+    }
+    .hero-copy h1 { font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.14; letter-spacing: -0.03em; margin-bottom: 14px; }
+    .hero-copy p { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+    .points { display: grid; gap: 10px; }
+    .pt {
+      display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; border-radius: 11px;
+    }
+    .pt strong { color: var(--ink); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px;
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 4px; margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 9px 12px; border-radius: 8px;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .field { margin-bottom: 13px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px;
+      font-family: inherit; font-size: 0.9rem; background: var(--surface-soft); color: var(--ink);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--cobalt); background: #fff; }
+
+    .btn {
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 10px; border: 1px solid transparent;
+      font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all .15s; text-decoration: none;
+    }
+    .btn-primary { background: var(--emerald); color: #fff; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22); }
+    .btn-primary:hover { background: #115E59; }
+    .btn-guest { background: var(--surface-soft); color: var(--ink); border-color: var(--border-strong); }
+    .btn-guest:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 18px 0;
+      font-size: 0.76rem; color: var(--subtle); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .msg {
+      padding: 10px 12px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 14px; display: none;
+    }
+    .msg.err { display: block; background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .msg.ok { display: block; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    .active-box {
+      padding: 14px; border-radius: 11px; background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      margin-bottom: 18px; display: none;
+    }
+    .active-box.show { display: block; }
+
+    @media (max-width: 820px) {
+      .layout, .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="hero-copy">
+      <a class="brand-link" id="homeLink" href="./">
+        <span class="logo">M</span>
+        <span>MarginGuard OS v4.0</span>
+      </a>
+      <h1>Your Autonomous RTO War-Room, Ready in 1 Click.</h1>
+      <p>Sign in to sync your brand profile, default AOV, and live Supabase orders across devices—or jump straight in as a Guest to run live simulations immediately.</p>
+      <div class="points">
+        <div class="pt"><span class="mono" style="color:var(--emerald); font-weight:800;">01</span><div><strong>Saved Founder Profile:</strong> Auto-loads your brand name, sector, AOV &amp; live API settings.</div></div>
+        <div class="pt"><span class="mono" style="color:var(--cobalt); font-weight:800;">02</span><div><strong>Instant Guest Access:</strong> Zero forced signup—explore every feature &amp; demo freely.</div></div>
+        <div class="pt"><span class="mono" style="color:var(--ink); font-weight:800;">03</span><div><strong>Hybrid Cloud + Local Vault:</strong> Works on Netlify + Supabase AND offline in your browser.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="active-box" id="activeSessionBox">
+        <div style="font-size:0.84rem; font-weight:700; color:var(--emerald); margin-bottom:4px;" id="activeSessionTitle">Active Session</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;" id="activeSessionMeta"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <a class="btn btn-primary" id="continueAppBtn" href="./app">Open War-Room →</a>
+          <button class="btn btn-danger" onclick="logoutCurrent()">Logout</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSignIn" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="tabSignUp" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <div class="msg" id="authMsg"></div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Work Email</label>
+          <input type="email" id="liEmail" required placeholder="founder@yourbrand.in" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="liPass" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="liSubmitBtn">Sign In to War-Room →</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" style="display:none;" onsubmit="handleSignup(event)">
+        <div class="field-row">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="suName" required placeholder="e.g. Aarav Sharma" />
+          </div>
+          <div class="field">
+            <label>Brand / Studio Name</label>
+            <input type="text" id="suBrand" required placeholder="e.g. UrbanThread" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Work Email</label>
+          <input type="email" id="suEmail" required placeholder="founder@yourbrand.in" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Role</label>
+            <select id="suRole">
+              <option value="Founder">Founder</option>
+              <option value="Ops Head">Ops Head</option>
+              <option value="Agency Admin">Agency Admin</option>
+              <option value="D2C Manager">D2C Manager</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>WhatsApp / Phone</label>
+            <input type="tel" id="suPhone" placeholder="9876543210" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Create Password (min. 6 chars)</label>
+          <input type="password" id="suPass" required minlength="6" placeholder="Create a secure password" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="suSubmitBtn">Create Account &amp; Enter →</button>
+      </form>
+
+      <div class="divider">or jump right in</div>
+
+      <button class="btn btn-guest" onclick="continueAsGuest()">👤 Continue as Guest (No Sign Up Required) →</button>
+      <div style="text-align:center; font-size:0.75rem; color:var(--subtle); margin-top:10px;">
+        Guest mode unlocks the full War-Room, Voice Deck &amp; ROI Calculator immediately.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isFile = window.location.protocol === 'file:';
+    const appPath = isFile ? './war-room.html' : './app';
+    document.getElementById('homeLink').href = isFile ? './landing.html' : './';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const preservedQuery = urlParams.toString() ? `?${urlParams.toString()}` : '';
+    document.getElementById('continueAppBtn').href = appPath + preservedQuery;
+
+    function normalizeSlug(raw) {
+      return String(raw || 'urbanthread').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'urbanthread';
+    }
+
+    function showMsg(type, text) {
+      const el = document.getElementById('authMsg');
+      el.className = 'msg ' + type;
+      el.textContent = text;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('authMsg').className = 'msg';
+      document.getElementById('tabSignIn').classList.toggle('active', tab === 'login');
+      document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
+      document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+    }
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Simple fallback for insecure http contexts
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+
+    function getLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem('mg_local_accounts') || '{}'); } catch { return {}; }
+    }
+    function saveLocalAccounts(map) {
+      localStorage.setItem('mg_local_accounts', JSON.stringify(map));
+    }
+
+    function saveSessionAndGo(sessionObj) {
+      localStorage.setItem('mg_session', JSON.stringify(sessionObj));
+      window.location.href = appPath + preservedQuery;
+    }
+
+    function getApiBase() {
+      return (localStorage.getItem('mg_api_base') || '').replace(/\/$/, '');
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const btn = document.getElementById('suSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Creating account...';
+
+      const payload = {
+        action: 'signup',
+        full_name: document.getElementById('suName').value.trim(),
+        brand_name: document.getElementById('suBrand').value.trim() || 'UrbanThread',
+        email: document.getElementById('suEmail').value.trim().toLowerCase(),
+        role: document.getElementById('suRole').value,
+        phone: document.getElementById('suPhone').value.trim(),
+        password: document.getElementById('suPass').value
+      };
+
+      // Try Cloud Auth first if hosted or apiBase configured
+      if (!isFile || getApiBase()) {
+        try {
+          const res = await fetch(`${getApiBase()}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            saveSessionAndGo({ type: 'cloud', token: data.token, profile: data.profile });
+            return;
+          }
+          if (res.status === 400 || res.status === 409) {
+            showMsg('err', data.error || 'Could not create account');
+            btn.disabled = false; btn.textContent = 'Create Account & Enter →';
+            return;
+          }
+        } catch (err) {
+          console.warn('Cloud signup unavailable, falling back to Local Vault:', err.message);
+        }
+      }
+
+      // Seamless Local Browser Vault Fallback
+      const accounts = getLocalAccounts();
+      if (accounts[payload.email]) {
+        showMsg('err', 'An account with this email already exists in this browser. Please Sign In.');
+        btn.disabled = false; btn.textContent = 'Create Account & Enter →';
+        return;
+      }
+      const passHash = await sha256Hex(payload.email + ':' + payload.password);
+      const profile = {
+        id: 'local_' + Date.now(),
+        email: payload.email,
+        full_name: payload.full_name,
+        brand_name: payload.brand_name,
+        brand_slug: normalizeSlug(payload.brand_name),
+        role: payload.role,
+        phone: payload.phone,
+        default_aov: Number(urlParams.get('aov')) || 2199,
+        sector: urlParams.get('sector') || 'fashion'
+      };
+      accounts[payload.email] = { passHash, profile };
+      saveLocalAccounts(accounts);
+      saveSessionAndGo({ type: 'local', token: null, profile });
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('liSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Signing in...';
+
+      const email = document.getElementById('liEmail').value.trim().toLowerCase();
+      const password = document.getElementById('liPass').value;
+
+      if (!isFile || getApiBase()) {
+        try {
+          const res = await fetch(`${getApiBase()}/.netlify/functions/auth-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', email, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            saveSessionAndGo({ type: 'cloud', token: data.token, profile: data.profile });
+            return;
+          }
+          if (res.status === 401 || res.status === 400) {
+            // Check local vault before rejecting in case user created account offline
+            const accounts = getLocalAccounts();
+            const passHash = await sha256Hex(email + ':' + password);
+            if (accounts[email] && accounts[email].passHash === passHash) {
+              saveSessionAndGo({ type: 'local', token: null, profile: accounts[email].profile });
+              return;
+            }
+            showMsg('err', data.error || 'Invalid email or password');
+            btn.disabled = false; btn.textContent = 'Sign In to War-Room →';
+            return;
+          }
+        } catch (err) {
+          console.warn('Cloud login unavailable, checking Local Vault:', err.message);
+        }
+      }
+
+      const accounts = getLocalAccounts();
+      const passHash = await sha256Hex(email + ':' + password);
+      if (accounts[email] && accounts[email].passHash === passHash) {
+        saveSessionAndGo({ type: 'local', token: null, profile: accounts[email].profile });
+        return;
+      }
+
+      showMsg('err', 'No matching account found. Create a new account or click Continue as Guest.');
+      btn.disabled = false; btn.textContent = 'Sign In to War-Room →';
+    }
+
+    function continueAsGuest() {
+      const brand = urlParams.get('brand') || 'UrbanThread';
+      const guestSession = {
+        type: 'guest',
+        token: null,
+        profile: {
+          id: 'guest_' + Date.now(),
+          email: '',
+          full_name: 'Guest Founder',
+          brand_name: brand,
+          brand_slug: normalizeSlug(brand),
+          role: 'Guest Explorer',
+          phone: '',
+          default_aov: Number(urlParams.get('aov')) || 2199,
+          sector: urlParams.get('sector') || 'fashion'
+        }
+      };
+      saveSessionAndGo(guestSession);
+    }
+
+    function logoutCurrent() {
+      localStorage.removeItem('mg_session');
+      document.getElementById('activeSessionBox').classList.remove('show');
+      showMsg('ok', 'You have been logged out cleanly.');
+    }
+
+    // Show active session notice if already signed in
+    (function initSessionBanner() {
+      try {
+        const raw = localStorage.getItem('mg_session');
+        if (!raw) return;
+        const sess = JSON.parse(raw);
+        if (!sess?.profile) return;
+        const label = sess.type === 'guest' ? 'Guest Session Active' : `Signed in as ${sess.profile.full_name}`;
+        document.getElementById('activeSessionTitle').textContent = label;
+        document.getElementById('activeSessionMeta').textContent =
+          `${sess.profile.brand_name} • ${sess.profile.role}${sess.profile.email ? ' • ' + sess.profile.email : ''}`;
+        document.getElementById('activeSessionBox').classList.add('show');
+      } catch {}
+    })();
+
+    if (urlParams.get('mode') === 'signup') switchTab('signup');
+  </script>
+</body>
+</html>
